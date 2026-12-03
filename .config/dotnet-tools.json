@@ -50,12 +50,6 @@
         "reqstream"
       ]
     },
-    "demaconsulting.buildmark": {
-      "version": "2.0.0-beta.2",
-      "commands": [
-        "buildmark"
-      ]
-    },
     "demaconsulting.versionmark": {
       "version": "2.0.0-beta.2",
       "commands": [

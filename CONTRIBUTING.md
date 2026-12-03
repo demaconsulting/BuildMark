@@ -197,6 +197,20 @@ dotnet run --project src/DemaConsulting.BuildMark \
   --configuration Release --framework net10.0 --no-build -- --validate
 ```
 
+### Self-Hosted Build Notes
+
+BuildMark generates its own build notes with the tool it has just built, never with an earlier release, so it is
+not pinned in `.config/dotnet-tools.json`. In CI, the `build-docs` job installs the package built by the same run
+from the build artifact. It runs only after the build job's tests and the integration-test jobs' `--validate`
+self-validation pass. The step passes the workflow's `GITHUB_TOKEN` to the tool as `GH_TOKEN`. To try the tool on
+this repository locally, run it from the build output:
+
+```bash
+dotnet run --project src/DemaConsulting.BuildMark \
+  --configuration Release --framework net10.0 --no-build -- \
+  --build-version v0.0.0 --report build-notes.md
+```
+
 ## Documentation
 
 ### Markdown Guidelines

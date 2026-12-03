@@ -29,8 +29,9 @@ card has one, into that folder as `.buildmark.yaml`, runs the compiled tool ther
 `expect` values of the example.
 
 Self-test (`--validate`) is covered by `BuildMark_ValidateFlag_RunsSelfValidation` in
-`IntegrationTests.cs`. The CI pipeline additionally runs the full build notes generation chain
-with live GitHub metadata to confirm end-to-end operation.
+`IntegrationTests.cs`. The CI pipeline additionally installs the package it has just built and
+runs it to generate this repository's build notes with live GitHub metadata, confirming end-to-end
+operation.
 
 Mock objects used at the system boundary: `MockRepoConnector` provides deterministic repository
 data without live API calls; `MockHttpMessageHandler` intercepts HTTP communication used by

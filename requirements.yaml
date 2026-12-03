@@ -56,7 +56,6 @@ includes:
   - docs/reqstream/ots/help-cards.yaml
   - docs/reqstream/ots/test-results.yaml
   - docs/reqstream/ots/yaml-dot-net.yaml
-  - docs/reqstream/ots/buildmark.yaml
   - docs/reqstream/ots/tools/canvasnet.yaml
   - docs/reqstream/ots/tools/fileassert.yaml
   - docs/reqstream/ots/tools/lintmark.yaml
