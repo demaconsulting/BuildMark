@@ -9,7 +9,7 @@ Quality document. It captures the SonarCloud analysis as part of the release rec
 ### Features Used
 
 - `--server`, `--project-key`, `--branch`, and `--token` to query SonarCloud.
-- `--report <markdown>` and `--report-depth <n>` to write the report.
+- `--report <markdown>` and `--depth <n>` to write the report.
 - `--validate --results <trx>` self-validation.
 
 ### Integration Pattern
@@ -21,6 +21,6 @@ runs:
 - `dotnet sonarmark --validate --results artifacts/sonarmark-self-validation.trx`
 - `dotnet sonarmark --server https://sonarcloud.io --project-key demaconsulting_BuildMark
   --branch <branch> --token <SONAR_TOKEN> --report docs/code_quality/generated/sonar-quality.md
-  --report-depth 1`
+  --depth 1`
 
 The token is supplied from the `SONAR_TOKEN` repository secret. No configuration file is used.
