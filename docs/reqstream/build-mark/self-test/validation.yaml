@@ -25,6 +25,8 @@ sections:
                   TRX format support enables integration with Microsoft test tooling, Visual
                   Studio Test Explorer, and Azure DevOps pipelines, providing native support
                   for .NET development environments.
+                children:
+                  - BuildMark-OTS-TestResults-Trx
                 tests:
                   - Validation_Run_WithTrxResultsFile_WritesTrxFile
                   - Validation_Run_WithUnsupportedResultsFileExtension_ShowsError
@@ -36,6 +38,8 @@ sections:
                   JUnit format is a widely-supported standard across many CI/CD platforms and
                   testing tools. Supporting this format ensures BuildMark can integrate with
                   diverse toolchains beyond the Microsoft ecosystem.
+                children:
+                  - BuildMark-OTS-TestResults-JUnit
                 tests:
                   - Validation_Run_WithXmlResultsFile_WritesJUnitFile
                   - Validation_Run_WithUnsupportedResultsFileExtension_ShowsError

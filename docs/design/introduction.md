@@ -21,13 +21,19 @@ Local items:
 
 - **BuildMark**: system, subsystem, and unit design for all local components.
 
-OTS items (integration and usage design; see *OTS Integration Design*):
+Runtime OTS items, linked into the tool and shipped with it (integration and usage design; see
+*OTS Integration Design*):
 
 - **YamlDotNet** — YAML parsing library used by the Configuration subsystem.
 - **GraphQL.Client** — GraphQL client library used by the GitHub subsystem.
 - **DemaConsulting.HelpCards** — help card library used by the Cli subsystem.
-- **xUnit** — unit testing framework.
-- **BuildMark** — build notes generation tool (previously released version).
+- **DemaConsulting.TestResults** — test-result serialization library used by the SelfTest subsystem.
+
+The previously released **BuildMark** tool, which generates this repository's build notes.
+
+OTS tools, which build, test, and document BuildMark but never ship (the `Toolchain` in
+`docs/sysml2/model/tools.sysml`):
+
 - **CanvasNet** — diagram drawing tool used as a Pandoc filter.
 - **FileAssert** — generated document assertion tool.
 - **LintMark** — Markdown formatting checker.
@@ -40,6 +46,9 @@ OTS items (integration and usage design; see *OTS Integration Design*):
 - **TextLint** — spell checker.
 - **VersionMark** — tool version capture tool.
 - **WeasyPrint** — HTML-to-PDF renderer.
+- **xUnit** — unit testing framework.
+- **SonarScanner** — SonarCloud static analysis scanner.
+- **YamlLint** — YAML linter and auto-fixer.
 
 The following topics are out of scope:
 
@@ -92,11 +101,12 @@ Each local software item has corresponding artifacts in parallel directory trees
 - Source: `src/DemaConsulting.BuildMark/.../{Item}.cs`
 - Tests: `test/DemaConsulting.BuildMark.Tests/.../{Item}Tests.cs`
 
-OTS items have integration and usage design documentation parallel to system folders:
+Runtime OTS items have integration and usage design documentation parallel to system folders, and
+OTS tools in an `ots/tools/` subfolder:
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
-- Design: `docs/design/ots/{ots-name}.md`
-- Verification: `docs/verification/ots/{ots-name}.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`, `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design: `docs/design/ots/{ots-name}.md`, `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/{ots-name}.md`, `docs/verification/ots/tools/{tool-name}.md`
 
 Review-sets: defined in `.reviewmark.yaml`
 

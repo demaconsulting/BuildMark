@@ -61,6 +61,12 @@ jobs:
           --validate
           --results artifacts/versionmark-self-validation-quality.trx
 
+      - name: Run YamlLint self-validation
+        run: >
+          dotnet yamllint
+          --validate
+          --results artifacts/yamllint-self-validation.trx
+
       - name: Run TextLint self-validation
         run: >
           dotnet textlint
@@ -143,7 +149,7 @@ jobs:
           JOB_ID="build-${OS_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
             --output "artifacts/versionmark-${JOB_ID}.json" -- \
-            dotnet git dotnet-sonarscanner versionmark
+            dotnet git dotnet-sonarscanner versionmark fileassert
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -204,6 +210,12 @@ jobs:
           dotnet dotnet-sonarscanner
           end
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+      - name: Assert SonarScanner analysis with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sonarscanner-${{ matrix.os }}.trx
+          sonarscanner
 
       - name: Create Dotnet Tool
         run: >

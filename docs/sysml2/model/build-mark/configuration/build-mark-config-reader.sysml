@@ -12,4 +12,7 @@ package BuildMark_BuildMarkConfigReader {
         }
         // Note: no testFiles - no dedicated test file exists (exercised only indirectly).
     }
+
+    // Parses the .buildmark.yaml configuration file
+    dependency BuildMarkConfigReader to OtsDependencies::YamlDotNet;
 }

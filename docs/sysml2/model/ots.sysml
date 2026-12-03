@@ -1,7 +1,7 @@
 package OtsDependencies {
     private import SoftwareItemMetadata::*;
 
-    doc /* OTS dependencies used by BuildMark. */
+    doc /* Off-the-shelf (OTS) runtime dependencies linked into and shipped with BuildMark. */
 
     part def YamlDotNet {
         doc /* OTS: YAML parsing library used to read/write .buildmark.yaml configuration. */
@@ -31,6 +31,16 @@ package OtsDependencies {
             designFiles = ("docs/design/ots/help-cards.md");
             verificationFiles = ("docs/verification/ots/help-cards.md");
             requirementFiles = ("docs/reqstream/ots/help-cards.yaml");
+        }
+    }
+
+    part def TestResults {
+        doc /* OTS: DemaConsulting.TestResults library used to write self-validation results as TRX or JUnit XML. */
+
+        metadata info : SoftwareInfo {
+            designFiles = ("docs/design/ots/test-results.md");
+            verificationFiles = ("docs/verification/ots/test-results.md");
+            requirementFiles = ("docs/reqstream/ots/test-results.yaml");
         }
     }
 }

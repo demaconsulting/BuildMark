@@ -37,5 +37,6 @@ package BuildMark {
         part yamlDotNet : YamlDotNet;
         part graphQLClient : GraphQLClient;
         part helpCards : HelpCards;
+        part testResults : TestResults;
     }
 }

@@ -12,4 +12,7 @@ package BuildMark_Validation {
             requirementFiles = ("docs/reqstream/build-mark/self-test/validation.yaml");
         }
     }
+
+    // Writes the self-validation results as TRX or JUnit XML
+    dependency Validation to OtsDependencies::TestResults;
 }

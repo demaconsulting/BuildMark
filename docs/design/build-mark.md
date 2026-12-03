@@ -136,15 +136,21 @@ flowchart TD
 
 ## Dependencies
 
-- **YamlDotNet**: used for parsing `.buildmark.yaml` configuration files via the `YamlStream`
-  representation model — see *YamlDotNet Integration Design*
-- **DemaConsulting.TestResults**: used for TRX and JUnit XML test results serialization in the
-  SelfTest subsystem; no separate design document in this collection
+BuildMark ships the following runtime OTS items, the `part` usages of `BuildMarkSystem` from
+`docs/sysml2/model/ots.sysml`:
+
+- **YamlDotNet**: used by `BuildMarkConfigReader` to parse `.buildmark.yaml` configuration files via
+  the `YamlStream` representation model — see *YamlDotNet Integration Design*
+- **GraphQL.Client**: used by `GitHubGraphQLClient` to send GitHub GraphQL queries and deserialize
+  their responses — see *GraphQL.Client Integration Design*
 - **DemaConsulting.HelpCards**: used by `HelpCommand` to load, validate, and serve the built-in
   help cards for the `help` command — see *DemaConsulting.HelpCards Integration Design*
-- **System.Net.Http** (.NET built-in): used by `GitHubGraphQLClient` and
-  `AzureDevOpsRestClient` for HTTPS communication with the GitHub and Azure DevOps APIs; no
-  separate design document
+- **DemaConsulting.TestResults**: used by `Validation` for TRX and JUnit XML test results
+  serialization — see *DemaConsulting.TestResults Integration Design*
+
+BuildMark has no Shared Packages. HTTPS communication with the GitHub and Azure DevOps APIs uses
+`System.Net.Http` from the .NET runtime. The tools that build, test, and document BuildMark are
+the `Toolchain` described in *OTS Integration Design*.
 
 ## Risk Control Measures
 
