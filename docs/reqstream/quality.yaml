@@ -36,11 +36,13 @@ sections:
           - quality
         justification: |
           Build integrity outcomes (build-notes generation and tool-version tracking) are
-          produced by BuildMark and VersionMark and consumed by maintainers and release
-          reviewers, not by tool callers. This requirement roots those OTS requirements so
-          they are not orphaned.
+          produced by VersionMark and by the BuildMark package that the same pipeline run
+          builds, and are consumed by maintainers and release reviewers, not by tool callers.
+          The build notes are generated only after that package passes its unit tests and its
+          self-validation, whose BuildMark_MarkdownReportGeneration result is the evidence
+          linked here. This requirement roots the VersionMark OTS requirements so they are
+          not orphaned.
         children:
-          - BuildMark-OTS-BuildMark
           - BuildMark-OTS-VersionMark
         tests:
           - BuildMark_MarkdownReportGeneration

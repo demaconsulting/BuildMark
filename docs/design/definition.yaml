@@ -79,7 +79,6 @@ input-files:
   - docs/design/ots/help-cards.md
   - docs/design/ots/test-results.md
   - docs/design/ots/yaml-dot-net.md
-  - docs/design/ots/buildmark.md
   - docs/design/ots/tools/canvasnet.md
   - docs/design/ots/tools/fileassert.md
   - docs/design/ots/tools/lintmark.md

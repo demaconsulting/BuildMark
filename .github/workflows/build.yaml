@@ -465,9 +465,29 @@ jobs:
       - name: Restore Tools
         run: dotnet tool restore
 
+      # BuildMark generates its own build notes with the package this run built. This job needs the
+      # build and integration-test jobs, so the package has passed its unit tests and self-validation
+      # before it is used. It is installed into an explicit folder and invoked by full path.
+      - name: Install built BuildMark from package
+        shell: bash
+        run: |
+          echo "Installing package version ${{ inputs.version }} from: packages/"
+          TOOL_DIR="${RUNNER_TEMP}/buildmark-tool"
+          dotnet tool install \
+            --tool-path "${TOOL_DIR}" \
+            --add-source packages \
+            --version ${{ inputs.version }} \
+            DemaConsulting.BuildMark
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            echo "BUILDMARK_EXE=${TOOL_DIR}/buildmark.exe" >> "${GITHUB_ENV}"
+          else
+            echo "BUILDMARK_EXE=${TOOL_DIR}/buildmark" >> "${GITHUB_ENV}"
+          fi
+
       # === CAPTURE TOOL VERSIONS ===
       # This section captures the versions of all tools used in the build process.
       # Downstream projects: Add any additional tools to capture here.
+      # BuildMark is not captured: the build notes already record the version being built.
 
       - name: Capture tool versions for build-docs
         shell: bash
@@ -477,7 +497,7 @@ jobs:
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
             dotnet git pandoc weasyprint sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet
+            versionmark reviewmark fileassert textlint sysml2tools canvasnet
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -496,8 +516,9 @@ jobs:
           --results artifacts/canvasnet-self-validation.trx
 
       # === COMPILE BUILD NOTES ===
-      # This section generates the Build Notes document. BuildMark and VersionMark self-validations
-      # run here to co-locate their evidence with the document that depends on their output.
+      # This section generates the Build Notes document with the BuildMark built by this run (its
+      # self-validation evidence comes from the integration-test jobs). VersionMark self-validation
+      # runs here to co-locate its evidence with the document that depends on its output.
       # Pandoc converts the markdown to HTML, WeasyPrint renders the HTML to PDF, and FileAssert
       # validates the outputs contain expected content.
       # Downstream projects: Add any additional build notes steps here.
@@ -505,12 +526,6 @@ jobs:
       - name: Create build notes output directories
         shell: bash
         run: mkdir -p docs/build_notes/generated
-
-      - name: Run BuildMark self-validation
-        run: >
-          dotnet buildmark
-          --validate
-          --results artifacts/buildmark-self-validation.trx
 
       - name: Run VersionMark self-validation
         run: >
@@ -523,7 +538,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
-          dotnet buildmark
+          "${BUILDMARK_EXE}"
           --build-version ${{ inputs.version }}
           --report docs/build_notes/generated/build_notes.md
           --depth 1

@@ -44,13 +44,6 @@ tools:
     command: dotnet tool list
     regex: '(?i)demaconsulting\.reqstream\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
 
-  # BuildMark (DemaConsulting.BuildMark from dotnet tool list)
-  # Note: build-docs uses the official released BuildMark from nuget.org as a local tool.
-  # The integration-test jobs install the newly built package globally to test the new version.
-  buildmark:
-    command: dotnet tool list
-    regex: '(?i)demaconsulting\.buildmark\s+(?<version>\d+\.\d+\.\d+(?:-[a-zA-Z0-9.]+)?)'
-
   # VersionMark (DemaConsulting.VersionMark from dotnet tool list)
   versionmark:
     command: dotnet tool list

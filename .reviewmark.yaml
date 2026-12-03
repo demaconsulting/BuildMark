@@ -763,14 +763,6 @@ reviews:
       - "docs/verification/ots/test-results.md"
 
 
-  # Previous BuildMark release (self-hosted build-notes tool)
-  - id: OTS-BuildMark
-    title: Review that BuildMark Provides Required Functionality
-    paths:
-      - "docs/reqstream/ots/buildmark.yaml"
-      - "docs/design/ots/buildmark.md"
-      - "docs/verification/ots/buildmark.md"
-
   # OTS Tools
   - id: OTS-CanvasNet
     title: Review that CanvasNet Provides Required Functionality

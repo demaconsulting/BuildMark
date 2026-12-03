@@ -41,8 +41,6 @@ Runtime OTS items verified in this document:
 - **GraphQL.Client** — GraphQL client library.
 - **YamlDotNet** — YAML parsing library.
 
-The previously released **BuildMark** tool (self-referential) is also verified in this document.
-
 OTS tools verified in this document:
 
 - **CanvasNet** — diagram drawing tool used as a Pandoc filter.

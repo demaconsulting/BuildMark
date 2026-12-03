@@ -29,8 +29,6 @@ Runtime OTS items, linked into the tool and shipped with it (integration and usa
 - **DemaConsulting.HelpCards** — help card library used by the Cli subsystem.
 - **DemaConsulting.TestResults** — test-result serialization library used by the SelfTest subsystem.
 
-The previously released **BuildMark** tool, which generates this repository's build notes.
-
 OTS tools, which build, test, and document BuildMark but never ship (the `Toolchain` in
 `docs/sysml2/model/tools.sysml`):
 
