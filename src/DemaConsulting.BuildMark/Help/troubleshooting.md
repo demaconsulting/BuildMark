@@ -29,8 +29,8 @@ examples:
   - name: bad-log
     kind: command
     language: shell
-    description: A log file in a folder that does not exist. Exits 1.
-    content: '{{tool}} --log missing/buildmark.log --version'
+    description: A log file path that names a folder. Exits 1.
+    content: '{{tool}} --log . --version'
     exit: 1
     expect: 'Failed to open log file'
   - name: unknown-topic
@@ -65,8 +65,8 @@ always printed and never reach the log file. The command that
   needs a value.
 - `must be between 1 and 6` or `requires a positive integer`: fix the value
   of `--depth`.
-- `Failed to open log file`: the folder of `--log` does not exist or the
-  file is locked ([[#bad-log]]).
+- `Failed to open log file`: the path of `--log` names a folder, its folder
+  cannot be created, or the file is locked ([[#bad-log]]).
 - `<file>:<line>: Error: ...`: a problem in `.buildmark.yaml`, such
   as an unknown key, as the command that [[#bad-config]] prints
   shows; see [[configuration]].
@@ -79,8 +79,8 @@ always printed and never reach the log file. The command that
   `token variable '...' is not set`: set the token; see [[connectors]].
 - `No releases found`, `No version tags found`, or
   `current commit does not match`: add `--build-version`.
-- `Failed to write report`: the folder of `--report` does not exist or the
-  file is locked.
+- `Failed to write report`: the folder of `--report` cannot be created or
+  the file is locked.
 - `Unsupported results file format`: `--results` needs a `.trx` or
   `.xml` file.
 - `Unknown help card`: the topic does not exist. The message lists the

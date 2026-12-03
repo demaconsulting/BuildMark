@@ -52,3 +52,20 @@ scenario is tested by `PathHelpers_SafePathCombine_AbsolutePath_ThrowsArgumentEx
 that a valid dot-prefixed directory name such as `"..data/file.txt"` is accepted when it is not a
 traversal component. The expected outcome is successful combination without an exception. This
 scenario is tested by `PathHelpers_SafePathCombine_PathStartingWithDots_CombinesCorrectly`.
+
+**PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder**: This scenario verifies that the
+missing folders of an output file path are created and the file itself is not. This scenario is
+tested by `PathHelpers_CreateParentDirectory_MissingFolder_CreatesFolder`.
+
+**PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents**: This scenario verifies that an
+existing folder and its files are left as they are. This scenario is tested by
+`PathHelpers_CreateParentDirectory_ExistingFolder_KeepsContents`.
+
+**PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException**: This scenario verifies that a
+file standing where the folder must be is reported as an `IOException`, which callers report as an
+error. This scenario is tested by `PathHelpers_CreateParentDirectory_FolderIsFile_ThrowsIOException`.
+
+**Invalid paths are rejected**: This scenario verifies that a `null` path throws
+`ArgumentNullException` and an empty or blank path throws `ArgumentException`. This scenario is
+tested by `PathHelpers_CreateParentDirectory_NullPath_ThrowsArgumentNullException` and
+`PathHelpers_CreateParentDirectory_EmptyPath_ThrowsArgumentException`.

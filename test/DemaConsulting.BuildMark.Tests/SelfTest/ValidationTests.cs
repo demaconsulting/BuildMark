@@ -28,6 +28,7 @@ namespace DemaConsulting.BuildMark.Tests.SelfTest;
 /// <summary>
 ///     Tests for the Validation class.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class ValidationTests
 {
     /// <summary>
@@ -157,8 +158,11 @@ public class ValidationTests
     [Fact]
     public void Validation_Run_WithInvalidResultsFilePath_ShowsError()
     {
-        // Arrange
-        var invalidPath = Path.Combine("/invalid_path_that_does_not_exist_12345678", "results.trx");
+        // Arrange: a file that stands where the folder of the results file must be
+        using var tempDir = new TemporaryDirectory();
+        var blockingFile = tempDir.GetFilePath("blocker.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidPath = Path.Combine(blockingFile, "results.trx");
         var args = new[] { "--validate", "--results", invalidPath };
 
         using var errorWriter = new StringWriter();
@@ -187,6 +191,72 @@ public class ValidationTests
         }
     }
 
+    /// <summary>
+    ///     Test that Validation.Run writes the results file into a folder that does not exist yet.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_WithResultsFileInMissingFolder_WritesFile()
+    {
+        // Arrange: a TRX path below a folder that does not exist
+        using var tempDir = new TemporaryDirectory();
+        var trxFile = Path.Combine(tempDir.DirectoryPath, "results", "validation.trx");
+        using var context = Context.Create(["--silent", "--validate", "--results", trxFile], () => new MockRepoConnector());
+
+        // Act: run validation with the results file in the missing folder
+        Validation.Run(context);
+
+        // Assert: the folder and the TRX file were created, and no error was reported
+        Assert.Contains("<TestRun", File.ReadAllText(trxFile));
+        Assert.Equal(0, context.ExitCode);
+    }
+
+    /// <summary>
+    ///     Test that every line of the validation information table, including the header and separator, has the
+    ///     same width.
+    /// </summary>
+    [Fact]
+    public void Validation_Run_InformationTable_AllLinesHaveSameWidth()
+    {
+        // Arrange: a silent context that logs the output to a file
+        using var tempDir = new TemporaryDirectory();
+        var logFile = tempDir.GetFilePath("validation.log");
+        using (var context = Context.Create(["--silent", "--validate", "--log", logFile], () => new MockRepoConnector()))
+        {
+            // Act: run validation, which writes the information table
+            Validation.Run(context);
+        }
+
+        // Assert: the header, separator, and all five value rows have one width
+        var lines = File.ReadAllLines(logFile).Where(line => line.StartsWith('|')).ToList();
+        Assert.Equal(7, lines.Count);
+        Assert.All(lines, line => Assert.Equal(lines[0].Length, line.Length));
+        Assert.StartsWith("| Information ", lines[0], StringComparison.Ordinal);
+        Assert.StartsWith("| :---", lines[1], StringComparison.Ordinal);
+        Assert.Contains(lines, line => line.StartsWith("| Time Stamp", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    ///     Test that a name or value longer than its column minimum widens the header and separator with the rows.
+    /// </summary>
+    [Fact]
+    public void Validation_FormatInformationTable_LongNameAndValue_AllLinesHaveSameWidth()
+    {
+        // Arrange: a name longer than 19 characters and a value longer than 50 characters
+        (string Name, string Value)[] rows =
+        [
+            ("Short", "value"),
+            ("A name that is longer than the minimum", new string('x', 80))
+        ];
+
+        // Act: format the table
+        var lines = Validation.FormatInformationTable(rows);
+
+        // Assert: header, separator, and rows are all as wide as the widest row, with matching column borders
+        Assert.Equal(4, lines.Count);
+        Assert.All(lines, line => Assert.Equal(lines[3].Length, line.Length));
+        Assert.All(lines, line => Assert.Equal(lines[3].IndexOf(" | ", StringComparison.Ordinal), line.IndexOf(" | ", StringComparison.Ordinal)));
+        Assert.Matches(@"^\| :-+ \| :-+ \|$", lines[1]);
+    }
     /// <summary>
     ///     Test that Validation.Run completes successfully when no results file is specified.
     /// </summary>

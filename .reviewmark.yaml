@@ -69,6 +69,7 @@ reviews:
       - "test/**/IntegrationTests.cs"
       - "test/**/Runner.cs"
       - "test/**/AssemblyInfo.cs"
+      - "test/**/ConsoleCollection.cs"
 
   - id: BuildMark-Design
     title: Review that BuildMark Design is Consistent and Complete

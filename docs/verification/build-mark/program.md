@@ -94,3 +94,18 @@ This scenario is tested by `Program_Run_InvalidBuildVersion_WritesErrorAndSetsEx
 that when the connector factory throws `InvalidOperationException`, an error message is written
 to stderr and the exit code is 1. This scenario is tested by
 `Program_Run_ConnectorThrowsInvalidOperationException_WritesErrorAndSetsExitCode`.
+
+**Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName**: Verifies that `Main` prints an
+argument error as exactly `Error: Unsupported argument '--invalid-argument'` and returns 1.
+This scenario is tested by `Program_Main_WithInvalidArgs_ReportsErrorWithoutParameterName`.
+
+**Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne**: Verifies that a log file whose
+folder cannot be created is reported by `Main` as a single `Error: Failed to open log file` line with
+return value 1. This scenario is tested by `Program_Main_WithBlockedLogFolder_ReportsErrorAndReturnsOne`.
+
+**Expected-error classification**: Verifies that `IsExpectedError` classes argument, operation,
+file-system, bad-data, parser (`JsonException`, `YamlException`), and network
+(`HttpRequestException`, `GraphQLHttpRequestException`) failures as expected, and a programming fault
+(`NullReferenceException`) as unexpected. This scenario is tested by
+`Program_IsExpectedError_ExpectedFailure_ReturnsTrue` and
+`Program_IsExpectedError_UnexpectedFailure_ReturnsFalse`.

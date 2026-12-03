@@ -59,12 +59,13 @@ Suppress console output. Useful in automated scripts where only the exit code ma
 buildmark --build-version v1.2.3 --report build-notes.md --silent
 ```
 
-Argument errors are found before `--silent` and `--log` take effect, so they are always printed and
-never logged.
+Argument errors, and a log file that cannot be opened, are found before `--silent` and `--log` take effect,
+so they are always printed and never logged. Errors found later, such as a report or results file that
+cannot be written, are hidden by `--silent` and recorded by `--log`; the exit code is 1 either way.
 
 ### `--log <file>`
 
-Write all output to a log file in addition to console output.
+Write all output to a log file in addition to console output. A missing folder of the file is created.
 
 ```bash
 buildmark --build-version v1.2.3 --report build-notes.md --log analysis.log
@@ -89,7 +90,7 @@ the two versions.
 ### `--report <file>`
 
 Export build notes to a markdown file. The file will contain version information, changes, bug fixes, and
-optionally known issues.
+optionally known issues. A missing folder of the file is created.
 
 ```bash
 buildmark --build-version v1.2.3 --report build-notes.md
@@ -134,7 +135,7 @@ buildmark --validate --results results.trx
 ```
 
 The results file format is determined by the file extension: `.trx` for TRX (MSTest) format,
-or `.xml` for JUnit format.
+or `.xml` for JUnit format. A missing folder of the file is created.
 
 ### Validation Report
 

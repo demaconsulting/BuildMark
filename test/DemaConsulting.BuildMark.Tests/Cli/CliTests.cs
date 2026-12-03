@@ -26,6 +26,7 @@ namespace DemaConsulting.BuildMark.Tests.Cli;
 /// <summary>
 ///     Subsystem-level tests for the Cli subsystem.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class CliTests
 {
     /// <summary>

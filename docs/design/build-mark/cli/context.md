@@ -45,14 +45,15 @@ of `Create`; `null` in production.
 #### Key Methods
 
 **`Create(string[] args) → Context`**: Public factory method; constructs a new `Context` by
-forwarding to `ArgumentParser`, then opens a log file if `--log` was specified.
+forwarding to `ArgumentParser`, then opens a log file if `--log` was specified, first creating its
+folder with `PathHelpers.CreateParentDirectory` when it does not exist.
 
 - *Parameters*: `string[] args` — command-line arguments.
 - *Returns*: `Context` — fully initialized context.
 - *Preconditions*: None.
 - *Postconditions*: All flags and arguments are parsed; log file is open if `--log` was specified.
 - *Throws*: `ArgumentException` for invalid or unrecognized arguments; `InvalidOperationException`
-  if the log file cannot be opened.
+  if the folder of the log file cannot be created or the file cannot be opened.
 
 **`Create(string[] args, Func<IRepoConnector>? connectorFactory) → Context`**: Overload that
 additionally stores a connector factory for dependency injection during testing.
@@ -92,15 +93,22 @@ argument array and classifies each token.
 - Short flags (`-v`, `-h`, `-?`) and long flags (`--version`, `--help`, etc.) are mapped to boolean
   properties.
 - Value arguments (`--build-version`, `--report`, `--depth`, `--results`, `--log`) consume the next
-  token as their value; `ArgumentException` is thrown if no next token is present.
+  token as their value; `ArgumentException` is thrown if no next token is present, or if the next
+  token is one of the tool's own option names (the `KnownOptions` set), so `--log --silent` reports a
+  missing value instead of creating a file named `--silent`. Other values that start with `-` are
+  still accepted.
 - `--depth` additionally validates that the value is a positive integer in the range 1–6.
 - `--report-depth` is accepted as an undocumented alias for `--depth`.
 - Any unrecognized token causes `ArgumentException` to be thrown.
+- Argument exceptions are thrown without a parameter name, so the message that `Program` prints
+  does not end in `(Parameter 'args')`.
 
 #### Error Handling
 
 `Create(string[] args)` throws `ArgumentException` when an unrecognized flag or missing value
-argument is encountered, and `InvalidOperationException` if the log file path cannot be opened.
+argument is encountered (`ArgumentOutOfRangeException` for a depth above 6), and
+`InvalidOperationException` if the folder of the log file cannot be created or the file cannot be
+opened.
 `WriteError` sets the internal error flag so that `ExitCode` returns 1 but does not throw.
 `Dispose` is safe to call multiple times.
 
@@ -108,6 +116,7 @@ argument is encountered, and `InvalidOperationException` if the log file path ca
 
 - **`IRepoConnector`** — the interface type used for the `ConnectorFactory` delegate (RepoConnectors
   subsystem)
+- **`PathHelpers`** — creates the folder of the log file before it is opened (Utilities subsystem)
 
 #### Callers
 

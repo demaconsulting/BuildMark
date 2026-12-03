@@ -20,6 +20,17 @@ sections:
             children:
               - BuildMark-PathHelpers-SafeCombine
 
+          - id: BuildMark-Utilities-OutputFolder
+            title: The Utilities subsystem shall create the missing folders of an output file path.
+            justification: |
+              Every subsystem that writes an output file (the log file, the report, and the results
+              file) needs the same folder handling, so the Utilities subsystem provides it once for all
+              of them.
+            tests:
+              - Utilities_OutputFolder_MissingFolder_CreatesFolderForFile
+            children:
+              - BuildMark-PathHelpers-OutputFolder
+
           - id: BuildMark-Utilities-ProcessRunner
             title: The Utilities subsystem shall provide a process execution utility for running external shell commands.
             justification: |

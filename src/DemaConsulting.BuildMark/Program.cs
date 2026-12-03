@@ -19,12 +19,16 @@
 // SOFTWARE.
 
 using System.Reflection;
+using System.Text.Json;
 using DemaConsulting.BuildMark.BuildNotes;
 using DemaConsulting.BuildMark.Cli;
 using DemaConsulting.BuildMark.Configuration;
 using DemaConsulting.BuildMark.RepoConnectors;
 using DemaConsulting.BuildMark.SelfTest;
+using DemaConsulting.BuildMark.Utilities;
 using DemaConsulting.BuildMark.Version;
+using GraphQL.Client.Http;
+using YamlDotNet.Core;
 
 namespace DemaConsulting.BuildMark;
 
@@ -73,10 +77,10 @@ internal static class Program
     ///         <see cref="Context.Create(string[])"/> would reject it. Its exit code is returned as is.
     ///     </para>
     ///     <para>
-    ///         Catches <see cref="ArgumentException"/> and <see cref="InvalidOperationException"/>
-    ///         as expected failure modes, writing the message to <see cref="Console.Error"/> and
-    ///         returning exit code 1. Any other exception type is re-thrown after logging so that
-    ///         the runtime can generate event logs for unexpected failures.
+    ///         Expected failures (see <see cref="IsExpectedError"/>) have their messages written to
+    ///         <see cref="Console.Error"/> as <c>Error: {message}</c>, and exit code 1 is returned without
+    ///         a stack trace. Any other exception type is re-thrown after logging so that the runtime can
+    ///         generate event logs for unexpected failures.
     ///         The method itself runs on the main thread; no async execution occurs at this level.
     ///     </para>
     /// </remarks>
@@ -99,15 +103,9 @@ internal static class Program
             // Return the exit code from the context
             return context.ExitCode;
         }
-        catch (ArgumentException ex)
+        catch (Exception ex) when (IsExpectedError(ex))
         {
-            // Print expected argument exceptions and return error code
-            Console.Error.WriteLine($"Error: {ex.Message}");
-            return 1;
-        }
-        catch (InvalidOperationException ex)
-        {
-            // Print expected operation exceptions and return error code
+            // Print expected failures (bad arguments, file, data, or network problems) and return error code
             Console.Error.WriteLine($"Error: {ex.Message}");
             return 1;
         }
@@ -118,6 +116,35 @@ internal static class Program
             throw;
         }
     }
+
+    /// <summary>
+    ///     Determines whether an exception is an expected failure that is reported as a plain error.
+    /// </summary>
+    /// <param name="ex">The exception that reached <see cref="Main"/>. Must not be null.</param>
+    /// <returns>
+    ///     <see langword="true"/> for argument and operation errors, file-system errors
+    ///     (<see cref="IOException"/> and its subclasses, <see cref="UnauthorizedAccessException"/>),
+    ///     bad-data errors (<see cref="FormatException"/>, <see cref="InvalidDataException"/>, and the
+    ///     <see cref="JsonException"/> and <see cref="YamlException"/> of the parsers the tool uses), and
+    ///     network errors (<see cref="HttpRequestException"/> and <see cref="GraphQLHttpRequestException"/>);
+    ///     otherwise <see langword="false"/>.
+    /// </returns>
+    /// <remarks>
+    ///     These failures come from what the user supplied (arguments, files, data) or from the
+    ///     repository service the tool queries, so a one-line <c>Error:</c> message and exit code 1 serve
+    ///     the user better than a stack trace and a runtime crash code. Stateless and thread-safe.
+    /// </remarks>
+    internal static bool IsExpectedError(Exception ex) =>
+        ex is ArgumentException
+            or InvalidOperationException
+            or IOException
+            or UnauthorizedAccessException
+            or FormatException
+            or InvalidDataException
+            or JsonException
+            or YamlException
+            or HttpRequestException
+            or GraphQLHttpRequestException;
 
     /// <summary>
     ///     Runs the program logic based on the provided context.
@@ -313,6 +340,9 @@ internal static class Program
             try
             {
                 var markdown = buildInfo.ToMarkdown(effectiveReportDepth, effectiveIncludeKnownIssues);
+
+                // Create the folder of the report file when it does not exist, then write the file
+                PathHelpers.CreateParentDirectory(effectiveReportFile);
                 File.WriteAllText(effectiveReportFile, markdown);
                 context.WriteLine("Build report generated successfully.");
             }

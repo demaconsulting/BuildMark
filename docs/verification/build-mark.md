@@ -70,6 +70,16 @@ output. This scenario is tested by `BuildMark_SilentFlag_SuppressesOutput`.
 to write an error message containing "Unsupported argument" and exit with code 1.
 This scenario is tested by `BuildMark_InvalidArgument_ShowsError`.
 
+**BuildMark_LogFlag_FollowedByOption_ReportsMissingValue**: Verifies that `--log --silent` exits
+with code 1 and prints exactly `Error: --log requires a filename argument`, without creating a file
+named `--silent`. This scenario is tested by `BuildMark_LogFlag_FollowedByOption_ReportsMissingValue`.
+
+**Output folders**: Verifies that `--log`, `--results`, and `--report` write into folders that do
+not exist yet by creating them, and that a folder that cannot be created (a file stands where it
+must be) is reported as an `Error:` line with exit code 1 instead of a crash. This scenario is tested
+by `BuildMark_OutputFiles_MissingFolder_CreatesFolders`, `BuildMark_ReportFlag_MissingFolder_CreatesReport`,
+`BuildMark_LogFlag_FolderCannotBeCreated_ReportsError`, `BuildMark_ResultsFlag_FolderCannotBeCreated_ReportsError`,
+and `BuildMark_InvalidReportPath_ShowsError`.
 **BuildMark_ValidateFlag_RunsSelfValidation**: Verifies that invoking BuildMark with `--validate`
 writes self-validation output and exits with code 0, confirming the self-test subsystem is
 reachable from the CLI. This scenario is tested by `BuildMark_ValidateFlag_RunsSelfValidation`.
