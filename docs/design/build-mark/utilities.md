@@ -14,7 +14,8 @@ subsystem.
 
 The subsystem contains three units:
 
-- **`PathHelpers`** (`Utilities/PathHelpers.cs`) — safe path combination with traversal prevention
+- **`PathHelpers`** (`Utilities/PathHelpers.cs`) — safe path combination with traversal prevention, and
+  creation of the missing folder of an output file
 - **`ProcessRunner`** (`Utilities/ProcessRunner.cs`) — async wrapper for executing external shell commands
 - **`TemporaryDirectory`** (`Utilities/TemporaryDirectory.cs`) — disposable temporary directory management
 
@@ -29,6 +30,16 @@ The subsystem contains three units:
   if the result stays within the base directory.
 - *Constraints*: Throws `ArgumentNullException` for null inputs; throws `ArgumentException` when the
   combined path escapes the base directory.
+
+**`PathHelpers.CreateParentDirectory`**: Creates the missing folders of an output file path, consumed by
+`Context` (log file), `Program` (report file), and `Validation` (results file) before they write.
+
+- *Type*: In-process .NET static method
+- *Role*: Provider — exposes output-folder creation to other units
+- *Contract*: `CreateParentDirectory(string filePath)`; creates every missing folder of the path and
+  leaves an existing folder as it is.
+- *Constraints*: Throws `ArgumentNullException` for null; `ArgumentException` for an empty or blank path;
+  `IOException` or `UnauthorizedAccessException` when a folder cannot be created.
 
 **`ProcessRunner.RunAsync`**: Runs an external process and returns its stdout, consumed by
 `RepoConnectorBase` and any unit that needs to execute CLI commands.

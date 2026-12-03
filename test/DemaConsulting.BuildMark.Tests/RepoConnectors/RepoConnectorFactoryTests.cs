@@ -28,6 +28,7 @@ namespace DemaConsulting.BuildMark.Tests.RepoConnectors;
 /// <summary>
 ///     Tests for the RepoConnectorFactory class.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class RepoConnectorFactoryTests
 {
     /// <summary>

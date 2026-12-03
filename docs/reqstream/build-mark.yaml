@@ -155,6 +155,7 @@ sections:
               configuration errors early, and prevents unexpected behavior in automated workflows.
             tests:
               - BuildMark_InvalidArgument_ShowsError
+              - BuildMark_LogFlag_FollowedByOption_ReportsMissingValue
             children:
               - BuildMark-Cli-InvalidArgs
 
@@ -186,6 +187,41 @@ sections:
             children:
               - BuildMark-Cli-ExitCode
               - BuildMark-Program-ErrorHandling-ConnectorFailure
+
+          - id: BuildMark-Command-ErrorReporting
+            title: >-
+              The tool shall report an expected failure, such as an invalid argument or a file that
+              cannot be written, as an `Error:` message with exit code 1 instead of crashing.
+            tags:
+              - system
+            justification: |
+              A one-line message that names the problem lets users correct their input, and exit
+              code 1 lets CI/CD pipelines detect the failure. A stack trace or a runtime crash code
+              hides the cause and looks like a defect in the tool.
+            tests:
+              - BuildMark_LogFlag_FollowedByOption_ReportsMissingValue
+              - BuildMark_LogFlag_FolderCannotBeCreated_ReportsError
+            children:
+              - BuildMark-Program-ExpectedErrors
+
+          - id: BuildMark-Command-OutputFolder
+            title: >-
+              The tool shall create the missing folder of a log, report, or results file before
+              writing it, and report an error with exit code 1 when the folder cannot be created.
+            tags:
+              - system
+            justification: |
+              Users and CI pipelines commonly direct output into a folder that a later step collects,
+              such as `artifacts/logs/`. Creating the folder is the conventional behavior of
+              command-line tools; failing with an unhandled exception would lose the run's evidence.
+            tests:
+              - BuildMark_OutputFiles_MissingFolder_CreatesFolders
+              - BuildMark_ReportFlag_MissingFolder_CreatesReport
+              - BuildMark_LogFlag_FolderCannotBeCreated_ReportsError
+              - BuildMark_ResultsFlag_FolderCannotBeCreated_ReportsError
+              - BuildMark_InvalidReportPath_ShowsError
+            children:
+              - BuildMark-Utilities-OutputFolder
 
       - title: GitHub Integration
         requirements:

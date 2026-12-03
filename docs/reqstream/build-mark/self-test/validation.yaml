@@ -18,6 +18,8 @@ sections:
                   - Validation_Run_WithTrxResultsFile_WritesTrxFile
                   - Validation_Run_WithXmlResultsFile_WritesJUnitFile
                   - Validation_Run_WithoutResultsFile_CompletesSuccessfully
+                  - Validation_Run_InformationTable_AllLinesHaveSameWidth
+                  - Validation_FormatInformationTable_LongNameAndValue_AllLinesHaveSameWidth
 
               - id: BuildMark-Validation-TrxOutput
                 title: The Validation class shall write TRX format test results when a .trx results file is specified.
@@ -25,10 +27,13 @@ sections:
                   TRX format support enables integration with Microsoft test tooling, Visual
                   Studio Test Explorer, and Azure DevOps pipelines, providing native support
                   for .NET development environments.
+                children:
+                  - BuildMark-OTS-TestResults-Trx
                 tests:
                   - Validation_Run_WithTrxResultsFile_WritesTrxFile
                   - Validation_Run_WithUnsupportedResultsFileExtension_ShowsError
                   - Validation_Run_WithInvalidResultsFilePath_ShowsError
+                  - Validation_Run_WithResultsFileInMissingFolder_WritesFile
 
               - id: BuildMark-Validation-JUnitOutput
                 title: The Validation class shall write JUnit XML format test results when an .xml results file is specified.
@@ -36,6 +41,8 @@ sections:
                   JUnit format is a widely-supported standard across many CI/CD platforms and
                   testing tools. Supporting this format ensures BuildMark can integrate with
                   diverse toolchains beyond the Microsoft ecosystem.
+                children:
+                  - BuildMark-OTS-TestResults-JUnit
                 tests:
                   - Validation_Run_WithXmlResultsFile_WritesJUnitFile
                   - Validation_Run_WithUnsupportedResultsFileExtension_ShowsError

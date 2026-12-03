@@ -134,8 +134,9 @@ This scenario is tested by `Context_Create_ResultWithoutValue_ThrowsArgumentExce
 value throws an `ArgumentException`.
 This scenario is tested by `Context_Create_LogWithoutValue_ThrowsArgumentException`.
 
-**Context_Create_InvalidLogFilePath_ThrowsInvalidOperationException**: Verifies that supplying an
-invalid log file path throws an `InvalidOperationException`.
+**Context_Create_InvalidLogFilePath_ThrowsInvalidOperationException**: Verifies that a log file
+path whose folder cannot be created, because a file stands where the folder must be, throws an
+`InvalidOperationException`.
 This scenario is tested by `Context_Create_InvalidLogFilePath_ThrowsInvalidOperationException`.
 
 **Context_WriteLine_NotSilent_WritesToConsole**: Verifies that a non-silent context writes to
@@ -171,3 +172,27 @@ This scenario is tested by `Context_WriteError_WithLogFile_WritesToLogFile`.
 **Context_Dispose_ClosesLogFileProperly**: Verifies that disposing a context with an open log file
 closes the file without error.
 This scenario is tested by `Context_Dispose_ClosesLogFileProperly`.
+
+**Context_Create_LogFlag_MissingFolder_CreatesLogFile**: Verifies that `--log` with a path below a
+folder that does not exist creates the folder and writes the log file.
+This scenario is tested by `Context_Create_LogFlag_MissingFolder_CreatesLogFile`.
+
+**Context_Create_UnsupportedArgument_MessageHasNoParameterName**: Verifies that the message of an
+unsupported-argument error is exactly `Unsupported argument '--unknown'`, without a
+`(Parameter 'args')` suffix. This scenario is tested by
+`Context_Create_UnsupportedArgument_MessageHasNoParameterName`.
+
+**Context_Create_DepthExceedingMaximum_MessageHasNoParameterName**: Verifies that the message of an
+out-of-range depth is exactly `Argument '--depth' must be between 1 and 6.`, without a parameter-name
+suffix. This scenario is tested by `Context_Create_DepthExceedingMaximum_MessageHasNoParameterName`.
+
+**Option names as values**: Verifies that another option of the tool in place of a value
+(`--log --silent`, `--report --include-known-issues`, `--depth --silent`) is reported as the usual
+missing-value error instead of being taken as the value. This scenario is tested by
+`Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException`,
+`Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException`, and
+`Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException`.
+
+**Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile**: Verifies that a value that starts
+with `-` but is not an option of the tool (`-results.trx`) is still accepted as the file name.
+This scenario is tested by `Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile`.

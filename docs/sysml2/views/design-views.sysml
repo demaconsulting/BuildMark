@@ -53,4 +53,9 @@ package BuildMarkDesignViews {
     view MockView {
         expose MockSubsystem;
     }
+
+    view ToolchainView : InterconnectionView {
+        expose OtsTools::Toolchain;
+        filter not (@SysML::Documentation);
+    }
 }

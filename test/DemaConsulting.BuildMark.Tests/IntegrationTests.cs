@@ -35,6 +35,7 @@ namespace DemaConsulting.BuildMark.Tests;
 /// <summary>
 ///     Integration tests that run the BuildMark application through dotnet.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class IntegrationTests
 {
     private readonly string _dllPath;
@@ -144,12 +145,11 @@ public class IntegrationTests
     [Fact]
     public void BuildMark_InvalidReportPath_ShowsError()
     {
-        // Arrange: construct a path whose parent directory does not exist
-        var invalidPath = Path.Combine(
-            Path.GetTempPath(),
-            Guid.NewGuid().ToString(),
-            "nonexistent",
-            "output.md");
+        // Arrange: a file that stands where the folder of the report file must be, so the folder cannot be created
+        using var tempDir = new TemporaryDirectory();
+        var blockingFile = tempDir.GetFilePath("blocker.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+        var invalidPath = Path.Combine(blockingFile, "output.md");
 
         using var context = Context.Create(
             ["--build-version", "1.0.0", "--report", invalidPath],
@@ -175,6 +175,130 @@ public class IntegrationTests
         Assert.Contains("Error:", errorOutput.ToString());
     }
 
+    /// <summary>
+    ///     Test that --report writes the report into a folder that does not exist yet, creating it.
+    /// </summary>
+    [Fact]
+    public void BuildMark_ReportFlag_MissingFolder_CreatesReport()
+    {
+        // Arrange: a report path below folders that do not exist
+        using var tempDir = new TemporaryDirectory();
+        var reportFile = Path.Combine(tempDir.DirectoryPath, "reports", "notes", "build_notes.md");
+        using var context = Context.Create(
+            ["--silent", "--build-version", "1.0.0", "--report", reportFile],
+            () => new MockRepoConnector());
+
+        // Act: run the program
+        Program.Run(context);
+
+        // Assert: the folders and the report were created, and no error was reported
+        Assert.Equal(0, context.ExitCode);
+        Assert.True(File.Exists(reportFile), "Report file should be created in the missing folder");
+    }
+
+    /// <summary>
+    ///     Test that --log and --results write into folders that do not exist yet, creating them.
+    /// </summary>
+    [Fact]
+    public void BuildMark_OutputFiles_MissingFolder_CreatesFolders()
+    {
+        // Arrange: log and results paths below folders that do not exist
+        using var tempDir = new TemporaryDirectory();
+        var logFile = Path.Combine(tempDir.DirectoryPath, "logs", "tool.log");
+        var resultsFile = Path.Combine(tempDir.DirectoryPath, "results", "validation.trx");
+
+        // Act: run validation with both output files in missing folders
+        var exitCode = Runner.Run(
+            out _,
+            "dotnet",
+            _dllPath,
+            "--validate",
+            "--log",
+            logFile,
+            "--results",
+            resultsFile);
+
+        // Assert: success, and both files were written into the new folders
+        Assert.Equal(0, exitCode);
+        Assert.Contains("Total Tests:", File.ReadAllText(logFile));
+        Assert.Contains("<TestRun", File.ReadAllText(resultsFile));
+    }
+
+    /// <summary>
+    ///     Test that a log folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void BuildMark_LogFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the log file must be
+        using var tempDir = new TemporaryDirectory();
+        var blockingFile = tempDir.GetFilePath("blocker.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act: run the tool with a log file inside the blocking file
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            _dllPath,
+            "--log",
+            Path.Combine(blockingFile, "tool.log"));
+
+        // Assert: a single error line and exit code 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.StartsWith("Error: Failed to open log file", output.Trim(), StringComparison.Ordinal);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that a results folder that cannot be created is reported as an error with exit code 1.
+    /// </summary>
+    [Fact]
+    public void BuildMark_ResultsFlag_FolderCannotBeCreated_ReportsError()
+    {
+        // Arrange: a file that stands where the folder of the results file must be
+        using var tempDir = new TemporaryDirectory();
+        var blockingFile = tempDir.GetFilePath("blocker.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act: run validation with the results file inside the blocking file
+        var exitCode = Runner.Run(
+            out var output,
+            "dotnet",
+            _dllPath,
+            "--validate",
+            "--results",
+            Path.Combine(blockingFile, "validation.trx"));
+
+        // Assert: the tests ran, the write failure is an error line, and the exit code is 1, not a crash
+        Assert.Equal(1, exitCode);
+        Assert.Contains("Total Tests:", output);
+        Assert.Contains("Error: Failed to write results file:", output);
+        Assert.DoesNotContain("Unexpected error", output);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given as the --log value is a missing-value error, not a file name.
+    /// </summary>
+    [Fact]
+    public void BuildMark_LogFlag_FollowedByOption_ReportsMissingValue()
+    {
+        // Arrange: an empty working folder, so a stray file named '--silent' would be visible
+        using var tempDir = new TemporaryDirectory();
+
+        // Act: run the tool with another option where the log file name belongs
+        var exitCode = Runner.RunInDirectory(
+            out var output,
+            tempDir.DirectoryPath,
+            "dotnet",
+            _dllPath,
+            "--log",
+            "--silent");
+
+        // Assert: exit code 1, the plain missing-value message, and no file created
+        Assert.Equal(1, exitCode);
+        Assert.Equal("Error: --log requires a filename argument", output.Trim());
+        Assert.Empty(Directory.GetFileSystemEntries(tempDir.DirectoryPath));
+    }
     /// <summary>
     ///     Test that validate flag runs self-validation.
     /// </summary>

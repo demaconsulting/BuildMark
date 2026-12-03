@@ -30,6 +30,7 @@ namespace DemaConsulting.BuildMark.Tests.RepoConnectors.GitHub;
 /// <summary>
 ///     Tests for the GitHubRepoConnector class.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class GitHubRepoConnectorTests
 {
     /// <summary>

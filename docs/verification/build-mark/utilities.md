@@ -59,3 +59,8 @@ optional command execution. This scenario is tested by
 `"failed with exit code"` when a command exits with code 1. This matters because
 callers must receive a clear failure signal for mandatory command execution. This
 scenario is tested by `Utilities_ProcessRunner_FailingCommand_ThrowsException`.
+
+**Output folders are created**: This scenario verifies that an output file path below folders that
+do not exist can be written after `PathHelpers.CreateParentDirectory` creates them. This matters
+because every output writer of the tool relies on it. This scenario is tested by
+`Utilities_OutputFolder_MissingFolder_CreatesFolderForFile`.

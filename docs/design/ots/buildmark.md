@@ -9,7 +9,7 @@ evidence independent of the changes being built.
 
 ### Features Used
 
-- `--build-version`, `--report`, and `--report-depth` to write the build-notes Markdown report.
+- `--build-version`, `--report`, and `--depth` to write the build-notes Markdown report.
 - GitHub repository data access authenticated through the `GH_TOKEN` environment variable.
 - `--validate --results` self-validation, which writes a TRX file of self-test results.
 
@@ -20,7 +20,7 @@ The tool is restored with `dotnet tool restore` in the `build-docs` job of
 
 - `dotnet buildmark --validate --results artifacts/buildmark-self-validation.trx`
 - `dotnet buildmark --build-version <version> --report docs/build_notes/generated/build_notes.md
-  --report-depth 1`
+  --depth 1`
 
 The generated Markdown is compiled into the Build Notes document by Pandoc and WeasyPrint. No
 configuration file is passed; the tool reads the repository's optional `.buildmark.yaml` if

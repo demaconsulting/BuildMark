@@ -19,4 +19,7 @@ package BuildMark_GitHubGraphQLClient {
         // Note: verificationFiles uses a different kebab-case split than designFiles for the
         // same PascalCase name (pre-existing casing inconsistency, used verbatim, not fixed).
     }
+
+    // Sends the GitHub GraphQL queries and deserializes their responses
+    dependency GitHubGraphQLClient to OtsDependencies::GraphQLClient;
 }

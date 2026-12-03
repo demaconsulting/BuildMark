@@ -66,8 +66,8 @@ version), and the counts `Changes`, `Bugs Fixed`, and `Known Issues`.
 
 **Report file.** The report is written only with `--report <file>` or
 `report.file` in `.buildmark.yaml`; the option wins. An existing file is
-overwritten, and the run prints `Build report generated successfully.` The
-folder of the file must exist.
+overwritten, and the run prints `Build report generated successfully.` A
+missing folder of the file is created.
 
 **Layout.** The report has:
 

@@ -1,0 +1,29 @@
+---
+# DemaConsulting.TestResults OTS Software Requirements
+#
+# Requirements for the DemaConsulting.TestResults library, which writes the self-validation
+# results of BuildMark as TRX or JUnit XML files.
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: DemaConsulting.TestResults Requirements
+        requirements:
+          - id: BuildMark-OTS-TestResults-Trx
+            title: DemaConsulting.TestResults shall serialize a collection of test results to TRX format.
+            justification: |
+              Self-validation results written with '--results <file>.trx' are consumed by ReqStream
+              and Microsoft test tooling as tool-qualification evidence, so the serializer must
+              produce a valid TRX test run.
+            tags: [ots]
+            tests:
+              - Validation_Run_WithTrxResultsFile_WritesTrxFile
+
+          - id: BuildMark-OTS-TestResults-JUnit
+            title: DemaConsulting.TestResults shall serialize a collection of test results to JUnit XML format.
+            justification: |
+              Self-validation results written with '--results <file>.xml' are consumed by CI systems
+              outside the Microsoft ecosystem, so the serializer must produce a valid JUnit document.
+            tags: [ots]
+            tests:
+              - Validation_Run_WithXmlResultsFile_WritesJUnitFile

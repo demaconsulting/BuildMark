@@ -31,6 +31,7 @@ namespace DemaConsulting.BuildMark.Tests.RepoConnectors.AzureDevOps;
 /// <summary>
 ///     Unit tests for the AzureDevOps subsystem.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class AzureDevOpsRepoConnectorTests
 {
     // ─────────────────────────────────────────────────────────────────────────

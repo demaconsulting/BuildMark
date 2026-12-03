@@ -26,6 +26,7 @@ namespace DemaConsulting.BuildMark.Tests.Cli;
 /// <summary>
 ///     Tests for the Context class.
 /// </summary>
+[Collection(ConsoleCollection.Name)]
 public class ContextTests
 {
     /// <summary>
@@ -420,10 +421,115 @@ public class ContextTests
     [Fact]
     public void Context_Create_InvalidLogFilePath_ThrowsInvalidOperationException()
     {
-        // Act & Assert
+        // Arrange: a file that stands where the folder of the log file must be
+        using var tempDir = new TemporaryDirectory();
+        var blockingFile = tempDir.GetFilePath("blocker.txt");
+        File.WriteAllText(blockingFile, "not a folder");
+
+        // Act & Assert: the folder cannot be created, so the log file cannot be opened
         var exception = Assert.Throws<InvalidOperationException>(
-            () => Context.Create(["--log", "/invalid/path/to/log.txt"]));
+            () => Context.Create(["--log", Path.Combine(blockingFile, "log.txt")]));
         Assert.Contains("Failed to open log file", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that --log creates the folder of the log file when it does not exist.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_MissingFolder_CreatesLogFile()
+    {
+        // Arrange: a log file path below a folder that does not exist
+        using var tempDir = new TemporaryDirectory();
+        var logFile = Path.Combine(tempDir.DirectoryPath, "missing", "output.log");
+
+        // Act: open the log and write to it
+        using (var context = Context.Create(["--log", logFile]))
+        {
+            context.WriteLine("Test message");
+        }
+
+        // Assert: the folder and the log file were created
+        Assert.Contains("Test message", File.ReadAllText(logFile));
+    }
+
+    /// <summary>
+    ///     Test that an argument error message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_UnsupportedArgument_MessageHasNoParameterName()
+    {
+        // Act: parse an unknown argument
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--unknown"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        Assert.Equal("Unsupported argument '--unknown'", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an out-of-range depth message is exactly the intended text, with no parameter-name suffix.
+    /// </summary>
+    [Fact]
+    public void Context_Create_DepthExceedingMaximum_MessageHasNoParameterName()
+    {
+        // Act: parse a depth above the maximum
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(() => Context.Create(["--depth", "7"]));
+
+        // Assert: the message is the intended text only, as Program prints it to the user
+        Assert.Equal("Argument '--depth' must be between 1 and 6.", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --log value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the log file name belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--log", "--silent"]));
+
+        // Assert: the usual missing-value error is reported instead of taking '--silent' as the file name
+        Assert.Equal("--log requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --report value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the report file name belongs
+        var exception = Assert.Throws<ArgumentException>(
+            () => Context.Create(["--report", "--include-known-issues"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--report requires a filename argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that an option of the tool given in place of the --depth value is reported as a missing value.
+    /// </summary>
+    [Fact]
+    public void Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException()
+    {
+        // Act: give another option of the tool where the depth belongs
+        var exception = Assert.Throws<ArgumentException>(() => Context.Create(["--depth", "--silent"]));
+
+        // Assert: the usual missing-value error is reported
+        Assert.Equal("--depth requires a depth argument", exception.Message);
+    }
+
+    /// <summary>
+    ///     Test that a value starting with '-' that is not an option of the tool is still accepted.
+    /// </summary>
+    [Fact]
+    public void Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile()
+    {
+        // Act: give a file name that starts with '-' but is not an option name
+        using var context = Context.Create(["--results", "-results.trx"]);
+
+        // Assert: the value is taken as the file name
+        Assert.Equal("-results.trx", context.ResultsFile);
+        Assert.Equal(0, context.ExitCode);
     }
 
     /// <summary>

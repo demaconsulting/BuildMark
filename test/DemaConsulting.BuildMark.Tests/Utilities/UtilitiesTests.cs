@@ -135,6 +135,26 @@ public class UtilitiesTests
         Assert.Contains("failed with exit code", exception.Message);
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // BuildMark-Utilities-OutputFolder
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    ///     Test that the Utilities subsystem prepares an output file path whose folder does not exist, so the file
+    ///     can then be written.
+    /// </summary>
+    [Fact]
+    public void Utilities_OutputFolder_MissingFolder_CreatesFolderForFile()
+    {
+        // Arrange: an output file path below folders that do not exist
+        using var tempDir = new TemporaryDirectory();
+        var outputFile = Path.Combine(tempDir.DirectoryPath, "out", "nested", "report.md");
+
+        // Act: create the folder, then write the file as every output writer does
+        PathHelpers.CreateParentDirectory(outputFile);
+        File.WriteAllText(outputFile, "content");
+
+        // Assert: the file was written into the new folder
+        Assert.Equal("content", File.ReadAllText(outputFile));
+    }
 }
-
-

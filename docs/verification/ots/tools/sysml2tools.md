@@ -16,10 +16,16 @@ The CI pipeline step `Run SysML2Tools self-validation` in the `build-docs` job e
 dotnet sysml2tools --validate --results artifacts/sysml2tools-self-validation.trx
 ```
 
-The resulting TRX file is consumed by ReqStream to satisfy the SysML2Tools OTS requirements.
+After the views of the BuildMark model are rendered, the `Assert Design Documents with FileAssert`
+step asserts that each declared view's SVG exists in `docs/design/generated` and is well-formed
+XML (`SysML2Tools_DesignDiagramsSvg`).
+
+The resulting TRX files are consumed by ReqStream to satisfy the SysML2Tools OTS requirements.
 
 ### Test Scenarios
 
 - *SysML2Tools self-validation*: CI pipeline executes
   `dotnet sysml2tools --validate --results artifacts/sysml2tools-self-validation.trx`;
   expects exit code 0 and a TRX file in which every self-test passes.
+- *Design diagrams*: every view declared in `docs/sysml2/views/design-views.sysml` is rendered
+  to `docs/design/generated`. This scenario is tested by `SysML2Tools_DesignDiagramsSvg`.

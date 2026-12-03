@@ -39,9 +39,9 @@ in any order.
 | `-v`, `--version` | Print only the version. |
 | `-?`, `-h`, `--help` | Print the short usage text. |
 | `--silent` | Hide console output. Errors still set exit code 1. |
-| `--log <file>` | Also write the output to a file. |
+| `--log <file>` | Also write the output to a file. A missing folder is created. |
 | `--build-version <version>` | The version to report on; see [[build-notes]]. |
-| `--report <file>` | Write the build notes as a Markdown file. |
+| `--report <file>` | Write the build notes as a Markdown file, creating its folder. |
 | `--depth <n>` | First heading level of a report, 1 to 6; default 1. |
 | `--include-known-issues` | Add the Known Issues section to the report. |
 | `--lint` | Check `.buildmark.yaml` and stop; see [[configuration]]. |
@@ -60,7 +60,8 @@ then handles the first of `--help`,
 **Errors.** An unknown argument, or an option without its value, prints
 `Error: ...` and exits 1. The command that [[#unknown-option]] prints shows
 this. These errors are found before `--silent` and `--log` take effect, so
-they are always printed and never logged.
+they are always printed and never logged. Errors found later, such as a
+report that cannot be written, follow `--silent` and `--log`, and also exit 1.
 
 **Help.** `help` is a command, not an option, and must be the first
 argument. `--silent` and `--log` do not apply to it, and an unknown topic

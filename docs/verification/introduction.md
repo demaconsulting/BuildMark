@@ -34,25 +34,32 @@ Local items verified in this document:
     `ItemRouter`, `ItemControlsInfo`, and `ItemControlsParser` units, plus the **GitHub**,
     **AzureDevOps**, and **Mock** sub-subsystems.
 
-OTS items verified in this document:
+Runtime OTS items verified in this document:
 
-- **BuildMark** — build notes generation tool (self-referential).
+- **DemaConsulting.HelpCards** — help card library.
+- **DemaConsulting.TestResults** — test-result serialization library.
+- **GraphQL.Client** — GraphQL client library.
+- **YamlDotNet** — YAML parsing library.
+
+The previously released **BuildMark** tool (self-referential) is also verified in this document.
+
+OTS tools verified in this document:
+
 - **CanvasNet** — diagram drawing tool used as a Pandoc filter.
 - **FileAssert** — file content assertion tool.
-- **GraphQL.Client** — GraphQL client library.
-- **DemaConsulting.HelpCards** — help card library.
 - **LintMark** — Markdown formatting checker.
 - **Pandoc** — document conversion tool.
 - **ReqStream** — requirements traceability tool.
 - **ReviewMark** — code review enforcement tool.
 - **SarifMark** — SARIF report generation tool.
 - **SonarMark** — SonarCloud report generation tool.
+- **SonarScanner** — SonarCloud static analysis scanner.
 - **SysML2Tools** — SysML2 model checker and diagram renderer.
 - **TextLint** — spell checker.
 - **VersionMark** — tool version capture tool.
 - **WeasyPrint** — HTML-to-PDF renderer.
 - **xUnit** — unit testing framework.
-- **YamlDotNet** — YAML parsing library.
+- **YamlLint** — YAML linter and auto-fixer.
 
 The following topics are out of scope:
 
@@ -72,11 +79,12 @@ Local items have parallel artifacts in:
 - Source: `src/DemaConsulting.BuildMark[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/DemaConsulting.BuildMark.Tests[/{SubsystemName}...]/{Item}Tests.cs`
 
-OTS items have integration/usage design documentation parallel to system folders:
+Runtime OTS items have integration/usage design documentation parallel to system folders, and OTS
+tools in an `ots/tools/` subfolder:
 
-- Requirements: `docs/reqstream/ots/{ots-name}.yaml`
-- Design: `docs/design/ots/{ots-name}.md`
-- Verification: `docs/verification/ots/{ots-name}.md`
+- Requirements: `docs/reqstream/ots/{ots-name}.yaml`, `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design: `docs/design/ots/{ots-name}.md`, `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/{ots-name}.md`, `docs/verification/ots/tools/{tool-name}.md`
 
 Shared Packages have integration/usage design documentation parallel to system and OTS folders:
 

@@ -9,7 +9,7 @@ release record without depending on the GitHub user interface.
 ### Features Used
 
 - `--sarif <file>` to read the CodeQL SARIF output.
-- `--report <markdown>`, `--heading <text>`, and `--report-depth <n>` to write the report.
+- `--report <markdown>`, `--heading <text>`, and `--depth <n>` to write the report.
 - `--validate --results <trx>` self-validation.
 
 ### Integration Pattern
@@ -20,7 +20,7 @@ uploads `csharp.sarif`, and the `build-docs` job runs:
 - `dotnet sarifmark --validate --results artifacts/sarifmark-self-validation.trx`
 - `dotnet sarifmark --sarif artifacts/csharp.sarif --report
   docs/code_quality/generated/codeql-quality.md --heading "BuildMark CodeQL Analysis"
-  --report-depth 1`
+  --depth 1`
 
 The report is compiled into the Code Quality document by Pandoc and WeasyPrint. No configuration
 file is used.

@@ -85,6 +85,20 @@ internal static class Validation
     }
 
     /// <summary>
+    ///     Minimum width of the name column of the validation information table.
+    /// </summary>
+    private const int MinimumNameWidth = 19;
+
+    /// <summary>
+    ///     Minimum width of the value column of the validation information table.
+    /// </summary>
+    /// <remarks>
+    ///     Typical values fit in 50 characters; a longer value widens the whole column so every line
+    ///     of the table keeps the same width.
+    /// </remarks>
+    private const int MinimumValueWidth = 50;
+
+    /// <summary>
     ///     Prints the validation header with system information.
     /// </summary>
     /// <param name="context">The context for output.</param>
@@ -94,14 +108,53 @@ internal static class Validation
         var heading = new string('#', depth);
         context.WriteLine($"{heading} DEMA Consulting BuildMark Self-validation");
         context.WriteLine("");
-        context.WriteLine("| Information         | Value                                              |");
-        context.WriteLine("| :------------------ | :------------------------------------------------- |");
-        context.WriteLine($"| BuildMark Version   | {Program.Version,-50} |");
-        context.WriteLine($"| Machine Name        | {Environment.MachineName,-50} |");
-        context.WriteLine($"| OS Version          | {RuntimeInformation.OSDescription,-50} |");
-        context.WriteLine($"| DotNet Runtime      | {RuntimeInformation.FrameworkDescription,-50} |");
-        context.WriteLine($"| Time Stamp          | {DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC{"",-29} |");
+
+        // Collect the rows first so each column can be as wide as its longest entry
+        (string Name, string Value)[] rows =
+        [
+            ("BuildMark Version", Program.Version),
+            ("Machine Name", Environment.MachineName),
+            ("OS Version", RuntimeInformation.OSDescription),
+            ("DotNet Runtime", RuntimeInformation.FrameworkDescription),
+            ("Time Stamp", $"{DateTime.UtcNow:yyyy-MM-dd HH:mm:ss} UTC")
+        ];
+
+        // Write the header, separator, and rows from the same computed widths so every line is equally wide
+        foreach (var line in FormatInformationTable(rows))
+        {
+            context.WriteLine(line);
+        }
+
         context.WriteLine("");
+    }
+
+    /// <summary>
+    ///     Formats the validation information table as Markdown lines of equal width.
+    /// </summary>
+    /// <param name="rows">The name and value of each row. Must not be null.</param>
+    /// <returns>The header line, the separator line, and one line per row, all of the same length.</returns>
+    /// <remarks>
+    ///     The name column is at least <see cref="MinimumNameWidth"/> characters and the value column at
+    ///     least <see cref="MinimumValueWidth"/> characters; a longer name, value, or column heading
+    ///     widens its whole column, so the header and separator always match the rows.
+    /// </remarks>
+    internal static IReadOnlyList<string> FormatInformationTable(IReadOnlyList<(string Name, string Value)> rows)
+    {
+        const string nameHeading = "Information";
+        const string valueHeading = "Value";
+
+        // Compute each column width from its heading, its entries, and its minimum
+        var nameWidth = Math.Max(MinimumNameWidth, Math.Max(nameHeading.Length, rows.Max(row => row.Name.Length)));
+        var valueWidth = Math.Max(MinimumValueWidth, Math.Max(valueHeading.Length, rows.Max(row => row.Value.Length)));
+
+        // The separator is left-aligned (':' followed by dashes) and padded to the same widths
+        var lines = new List<string>(rows.Count + 2)
+        {
+            $"| {nameHeading.PadRight(nameWidth)} | {valueHeading.PadRight(valueWidth)} |",
+            $"| :{new string('-', nameWidth - 1)} | :{new string('-', valueWidth - 1)} |"
+        };
+        lines.AddRange(rows.Select(row => $"| {row.Name.PadRight(nameWidth)} | {row.Value.PadRight(valueWidth)} |"));
+        return lines;
     }
 
     /// <summary>
@@ -410,6 +463,8 @@ internal static class Validation
                 return;
             }
 
+            // Create the folder of the results file when it does not exist, then write the file
+            PathHelpers.CreateParentDirectory(context.ResultsFile);
             File.WriteAllText(context.ResultsFile, content);
             context.WriteLine($"Results written to {context.ResultsFile}");
         }

@@ -34,9 +34,23 @@ tests can call it.
 First calls `HelpCommand.Default.TryRun(args, out exitCode)`. The `help` command is not an
 option, so `Context.Create` would reject it; when the help command answers, `Main` returns its
 exit code. Otherwise `Main` creates a `Context` from the supplied arguments and delegates to
-`Run`. `ArgumentException` and `InvalidOperationException` are caught, written to
-`Console.Error`, and yield exit code `1`. Any other exception is re-thrown after logging to
-generate runtime event logs.
+`Run`. Any exception for which `IsExpectedError` returns true is caught, written to
+`Console.Error` as `Error: {message}`, and yields exit code `1`. Any other exception is written as
+`Unexpected error: {message}` and re-thrown to generate runtime event logs.
+
+**IsExpectedError(Exception ex) → bool**: Classifies an exception that reached `Main`.
+
+- *Parameters*: `Exception ex` — the exception; not null.
+- *Returns*: `bool` — true for `ArgumentException`, `InvalidOperationException`, `IOException`
+  (and its subclasses), `UnauthorizedAccessException`, `FormatException`, `InvalidDataException`,
+  the `JsonException` and `YamlException` of the parsers the tool uses, and the network failures
+  `HttpRequestException` and `GraphQLHttpRequestException`; false otherwise.
+- *Preconditions*: None.
+- *Postconditions*: None; the method has no side effects.
+
+The listed failures are caused by what the user supplied (arguments, files, or data) or by the
+repository service the tool queries, so they are reported as a plain error rather than as a
+defect.
 
 **Run(Context context) → void**: Executes program logic against an already-constructed
 `Context`.
@@ -69,8 +83,9 @@ by preferring CLI arguments over configuration values; (4) creates the connector
 (5) parses `context.BuildVersion` via `VersionTag.Create`, returning early on
 `ArgumentException`; (6) calls `connector.GetBuildInformationAsync` synchronously, returning
 early on `InvalidOperationException`; (7) writes a build summary to `context`; (8) if
-`effectiveReportFile` is set, renders markdown and writes to file — file-system exceptions are
-caught and reported via `context.WriteError` without propagating.
+`effectiveReportFile` is set, renders markdown, creates the folder of the file with
+`PathHelpers.CreateParentDirectory` when it does not exist, and writes the file — file-system
+exceptions are caught and reported via `context.WriteError` without propagating.
 
 **PrintBanner(Context context)**: Writes the application name, version, and copyright notice
 to `context`.
@@ -107,9 +122,10 @@ Synchronously invokes `BuildMarkConfigReader.ReadAsync(Environment.CurrentDirect
 
 ### Error Handling
 
-`Main` catches `ArgumentException` and `InvalidOperationException` from `Context`
-construction and writes them directly to `Console.Error`, returning exit code 1. Any other
-exception is re-thrown. `ProcessBuildNotes` catches file-system exceptions during report
+`Main` catches expected failures (those for which `IsExpectedError` returns true), such as an
+argument error or a log file that cannot be opened during `Context` construction, and writes them
+directly to `Console.Error` as `Error: {message}`, returning exit code 1. Any other exception is
+re-thrown. `ProcessBuildNotes` catches file-system exceptions during report
 writing and reports them via `context.WriteError` without propagating;
 `InvalidOperationException` from `connector.GetBuildInformationAsync` is caught, reported,
 and causes early return. The graceful-degradation choice for file-system exceptions ensures
@@ -137,6 +153,8 @@ and allows the exit code to reflect only semantic errors.
 - **BuildInformation** — returned by the connector; `ToMarkdown` renders the report
   (BuildNotes subsystem)
 - **VersionTag** — parses the `--build-version` argument (Version subsystem)
+- **PathHelpers** — creates the folder of the report file before it is written (Utilities
+  subsystem)
 
 ### Callers
 

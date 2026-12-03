@@ -30,6 +30,7 @@ sections:
                   - Context_Create_IncludeKnownIssuesFlag_SetsIncludeKnownIssuesProperty
                   - Context_Create_ResultsArgument_SetsResultsFileProperty
                   - Context_Create_ResultArgument_SetsResultsFileProperty
+                  - Context_Create_ResultsFlag_DashPrefixedValue_SetsResultsFile
                   - Context_Create_LogArgument_CreatesLogFile
                   - Context_Create_MultipleArguments_SetsAllPropertiesCorrectly
 
@@ -40,6 +41,11 @@ sections:
                   mistakes and prevents silent misconfiguration.
                 tests:
                   - Context_Create_UnsupportedArgument_ThrowsArgumentException
+                  - Context_Create_UnsupportedArgument_MessageHasNoParameterName
+                  - Context_Create_DepthExceedingMaximum_MessageHasNoParameterName
+                  - Context_Create_LogFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_ReportFlag_FollowedByOption_ThrowsArgumentException
+                  - Context_Create_DepthFlag_FollowedByOption_ThrowsArgumentException
                   - Context_Create_BuildVersionWithoutValue_ThrowsArgumentException
                   - Context_Create_ReportWithoutValue_ThrowsArgumentException
                   - Context_Create_DepthWithoutValue_ThrowsArgumentException
@@ -62,6 +68,7 @@ sections:
                   - Context_WriteLine_Silent_DoesNotWriteToConsole
                   - Context_WriteLine_WithLogFile_WritesToLogFile
                   - Context_WriteError_WithLogFile_WritesToLogFile
+                  - Context_Create_LogFlag_MissingFolder_CreatesLogFile
                   - Context_Dispose_ClosesLogFileProperly
 
               - id: BuildMark-Context-Silent
