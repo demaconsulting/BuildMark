@@ -31,7 +31,7 @@ For detailed documentation, see the [BuildMark releases page](https://github.com
 - 🔀 **Configurable Routing** - Route items to sections by label or type
 - 🎯 **Customizable Output** - Control report depth, sections, and content
 - 🚀 **CI/CD Ready** - Integrate with GitHub Actions and Azure Pipelines
-- 🌐 **Multi-Platform** - Windows, Linux, and macOS on .NET 10 and 11
+- 🌐 **Multi-Platform** - Windows, Linux, and macOS
 - ✅ **Self-Validation** - Built-in qualification tests
 - 📊 **Dependency Updates** - Track changes from Dependabot and Renovate
 - 💡 **Built-in Help** - `buildmark help` serves help topics with runnable examples, search, and JSON output for
@@ -41,7 +41,8 @@ For detailed documentation, see the [BuildMark releases page](https://github.com
 
 ### Prerequisites
 
-- [.NET SDK](https://dotnet.microsoft.com/download) 10.0 or 11.0
+- The latest [.NET SDK](https://dotnet.microsoft.com/download); the .NET host reports an error if the installed
+  runtime is too old for BuildMark
 
 ### Global Installation
 
@@ -84,15 +85,9 @@ dotnet tool update --global DemaConsulting.BuildMark
 dotnet tool update DemaConsulting.BuildMark
 ```
 
-### Compatibility
+### Supported Platforms
 
-| Component | Version | Status |
-| --- | --- | --- |
-| .NET SDK | 10.0 | ✅ Supported |
-| .NET SDK | 11.0 | ✅ Supported |
-| OS | Windows | ✅ Supported |
-| OS | Linux | ✅ Supported |
-| OS | macOS | ✅ Supported |
+BuildMark runs on Windows, Linux, and macOS with the latest .NET.
 
 ## Usage
 

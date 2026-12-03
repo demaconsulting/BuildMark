@@ -2,13 +2,9 @@
 
 ## Prerequisites
 
-BuildMark requires a supported .NET SDK version:
-
-- .NET 10.0
-- .NET 11.0
-
-Install the SDK from <https://dotnet.microsoft.com/download> if it is not already available on the
-build machine.
+Install the latest .NET SDK from <https://dotnet.microsoft.com/download> if it is not already
+available on the build machine. The .NET host reports an error if the installed runtime is too old
+for BuildMark.
 
 ## Global Installation
 

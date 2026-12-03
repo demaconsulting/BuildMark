@@ -25,7 +25,7 @@ Key capabilities include:
 - **Issue Tracking** — extracts changes and bug fixes from GitHub and Azure DevOps
 - **Configurable Routing** — routes items into custom report sections by label or work-item type
 - **CI/CD Ready** — designed for automation in GitHub Actions and Azure Pipelines
-- **Multi-Platform** — runs on Windows, Linux, and macOS with .NET 10 and 11
+- **Multi-Platform** — runs on Windows, Linux, and macOS
 - **Self-Validation** — built-in qualification tests for use in regulated environments
 
 ## Scope
@@ -37,7 +37,7 @@ common command examples in *Getting Started*, the `.buildmark.yaml` configuratio
 version targeting controls in *Item Visibility and Version Controls*, and CI/CD integration,
 report format, version selection rules, best practices, and troubleshooting in *Common Use Cases*.
 It is intended for developers and CI/CD engineers who want to automate build notes generation as
-part of their release workflow. A .NET SDK (version 10.0 or 11.0) is required.
+part of their release workflow. The latest .NET SDK is required.
 
 The following topics are out of scope:
 
