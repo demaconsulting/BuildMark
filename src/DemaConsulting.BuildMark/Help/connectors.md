@@ -22,9 +22,11 @@ examples:
     description: A GitHub Actions step that writes the build notes with the token of the job.
     content: |
       - name: Write build notes
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: dotnet buildmark --build-version ${{ github.ref_name }} --report build-notes.md
+          BRANCH: ${{ github.ref_name }}
+        run: dotnet buildmark --build-version "$BRANCH" --report build-notes.md
   - name: azure-step
     kind: snippet
     language: yaml
@@ -36,47 +38,55 @@ examples:
         env:
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 ---
-A connector reads the history of the repository from GitHub or Azure
-DevOps. Both connectors run `git` to read the `origin` remote URL and the
-current commit, so run {{tool}} in a clone that has an `origin` remote.
+A connector reads the history of the repository from GitHub or Azure DevOps.
+Both connectors run git to read the origin remote URL and the current commit,
+so run {{tool}} in a clone that has an origin remote. In CI, pass the token in
+an environment variable:
 
-**Choice.** The first of these that applies picks the connector:
+- GitHub Actions: Set `GH_TOKEN` to the token of the job (full step:
+  [[#github-step]]).
+- Azure Pipelines: Set `SYSTEM_ACCESSTOKEN` to the token of the pipeline (full
+  step: [[#azure-step]]).
 
-1. `connector.type: azure-devops` in `.buildmark.yaml` picks Azure DevOps
-2. the `TF_BUILD` environment variable (set in Azure Pipelines) picks
-   Azure DevOps
-3. the `GITHUB_ACTIONS` or `GITHUB_WORKSPACE` environment variable
-   picks GitHub
-4. an `origin` URL that contains `dev.azure.com` or `visualstudio.com`
-   picks Azure DevOps
-5. otherwise GitHub
+## Choice of connector
 
-**GitHub keys** go below `connector.github` in `.buildmark.yaml`; every key
-is optional:
+The first of these that applies picks the connector:
 
-- `repository: owner/repo`, or `owner` and `repo`; by default taken from
-  the `origin` URL
-- `url`: the API base URL for GitHub Enterprise; GraphQL is then at
-  `<url>/api/graphql` (`<url>/graphql` for `api.github.com`)
-- `token-variable`: the environment variable that holds the token
+1. `connector.type: azure-devops` in .buildmark.yaml picks Azure DevOps.
+2. The `TF_BUILD` environment variable (set in Azure Pipelines) picks Azure
+   DevOps.
+3. The `GITHUB_ACTIONS` or `GITHUB_WORKSPACE` environment variable picks
+   GitHub.
+4. An origin URL that contains dev.azure.com or visualstudio.com picks Azure
+   DevOps.
+5. Otherwise GitHub.
 
-**GitHub token.** With `token-variable`, only that variable is read, and a
-variable that is not set or empty is an error. Otherwise the token comes
-from `GH_TOKEN`, then `GITHUB_TOKEN`, then `gh auth token`. The step that
-[[#github-step]] prints passes the token of the job.
+## GitHub
 
-**Azure DevOps keys** go below `connector.azure-devops`;
-every key is optional:
+Without `token-variable`, the token comes from `GH_TOKEN`, then `GITHUB_TOKEN`,
+then `gh auth token`. With it, only that variable is read, and a variable that
+is not set or empty is an error.
 
-- `url` (the organization URL), `project`, and `repository`; by default
-  taken from the `origin` URL
-- `area-path`: the area path that known issues are taken from; by default
-  the project, and `""` for the whole project without a filter
-- `token-variable`: the environment variable that holds the token
+The keys go below `connector.github` in .buildmark.yaml, and every key is
+optional:
 
-**Azure DevOps token.** With `token-variable`, only that variable is read,
-and a variable that is not set or empty is an error. Otherwise the token
-comes from `AZURE_DEVOPS_PAT`, `AZURE_DEVOPS_TOKEN`,
-`AZURE_DEVOPS_EXT_PAT`, or `SYSTEM_ACCESSTOKEN`, in that order, then from
-`az account get-access-token`. The step that [[#azure-step]] prints passes
-the token of the pipeline.
+- `repository`: `owner/repo`, or the keys `owner` and `repo`. By default
+  taken from the origin URL.
+- `url`: The API base URL for GitHub Enterprise. GraphQL is then at
+  `URL/api/graphql` (`URL/graphql` for api.github.com).
+- `token-variable`: The environment variable that holds the token.
+
+## Azure DevOps
+
+Without `token-variable`, the token comes from `AZURE_DEVOPS_PAT`,
+`AZURE_DEVOPS_TOKEN`, `AZURE_DEVOPS_EXT_PAT`, or `SYSTEM_ACCESSTOKEN`, in that
+order, then from `az account get-access-token`. With it, only that variable is
+read, and a variable that is not set or empty is an error.
+
+The keys go below `connector.azure-devops`, and every key is optional:
+
+- `url`, `project`, `repository`: The organization URL, the project, and the
+  repository. By default taken from the origin URL.
+- `area-path`: The area path that known issues are taken from. By default the
+  project, and `""` for the whole project without a filter.
+- `token-variable`: The environment variable that holds the token.

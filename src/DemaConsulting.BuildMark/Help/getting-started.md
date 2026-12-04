@@ -47,41 +47,57 @@ examples:
     content: '{{tool}} help command-line'
     expect: '--build-version'
 ---
-{{tool}} {{version}} is a .NET tool.
-It reads the history of the Git repository in the current folder, asks
-GitHub or Azure DevOps for the pull requests, issues, and work items since
-the previous version, and writes them as Markdown build notes.
+{{tool}} writes Markdown build notes for a Git repository hosted on GitHub or
+Azure DevOps. It reads the history of the clone in the current folder, asks
+the host for the pull requests, issues, and work items since the previous
+version, and writes them to a report file.
 
-1. **Install it.** The tool needs the .NET 10 SDK or later. In CI, set it
-   up first when the runner has an older .NET, for example with
-   `actions/setup-dotnet` and `dotnet-version: 10.x`.
-   For a repository or CI, install it as a local tool. Run the commands
-   that [[#install-local]] prints once, without
-   `dotnet new tool-manifest` when `.config/dotnet-tools.json` exists, and
-   commit that file. In CI, run `dotnet tool restore` first, then run the
-   tool as `dotnet {{tool}}`, as in the commands that
-   [[#run-in-ci]] prints. For one machine, install it globally and
-   run it as `{{tool}}`:
+1. Install it in your repository as a local tool (needs the .NET 10 SDK or
+   later). A local tool runs as `dotnet {{tool}}`, as in every command below:
 
-   ```bash
-   dotnet tool install -g DemaConsulting.BuildMark
+   ```shell
+   dotnet new tool-manifest
+   dotnet tool install --local DemaConsulting.BuildMark
    ```
 
-2. **Check it.** The command that [[#version]] prints shows the version.
-   The command from [[#validate]] runs the self-tests on built-in
-   sample data, without network access, and exits 0 when all
-   pass; see [[self-validation]].
-3. **Write build notes.** In a clone of the repository, with an `origin`
-   remote and an access token (see [[connectors]]), run:
+2. Check that it works. The first command prints the version. The second runs
+   the self-tests on built-in sample data, without network access, and exits 0
+   when all pass (more in [[self-validation]]):
 
-   ```bash
-   buildmark --build-version v1.2.3 --report build-notes.md
+   ```shell
+   dotnet {{tool}} --version
+   dotnet {{tool}} --validate
    ```
 
-   [[build-notes]] says how the versions are chosen and what the report
-   holds. An optional `.buildmark.yaml` file sets the sections and routing
-   rules; see [[configuration]].
+3. Write build notes. Run it in a clone of the repository that has an origin
+   remote, with an access token for GitHub or Azure DevOps (more in
+   [[connectors]]):
 
-Print any help topic with `{{tool}} help <topic>`, as in the command that
-[[#topic]] prints. Add `--search <words>` to find a topic, and `--json` to
-get any help answer as JSON.
+   ```shell
+   dotnet {{tool}} --build-version v1.2.3 --report build-notes.md
+   ```
+
+   The report lists the changes since the previous version (more in
+   [[build-notes]]). An optional .buildmark.yaml file sets the sections and
+   routing rules (more in [[configuration]]).
+
+The other topics write commands as `{{tool}} ...`, the global form; with a
+local tool, start them with `dotnet {{tool}}`. Print a topic with
+`{{tool}} help TOPIC`, find one with `{{tool}} help --search WORDS`, and add
+--json to get any help answer as JSON.
+
+## Install details
+
+Skip `dotnet new tool-manifest` when .config/dotnet-tools.json already exists,
+and commit that file. In CI, set up .NET 10 first when the runner has an older
+one (for example actions/setup-dotnet with `dotnet-version: 10.x`), then
+restore the tools and run them with the `dotnet` prefix:
+
+```shell
+dotnet tool restore
+dotnet {{tool}} --build-version v1.2.3 --report build-notes.md
+```
+
+For one machine, install it globally with
+`dotnet tool install -g DemaConsulting.BuildMark` and run it as {{tool}},
+without the `dotnet` prefix. This help describes {{tool}} {{version}}.
