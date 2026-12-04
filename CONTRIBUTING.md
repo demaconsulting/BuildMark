@@ -259,18 +259,22 @@ uses the package.
   PowerShell, and cmd read alike. State the result when it matters with `exit:` (default 0) and `expect:`, a short
   fragment that must appear somewhere in the console output; `expect` cannot check a file that the command writes.
   Keep each `description` to about 50 characters. A command that needs a Git clone, network access, or a token
-  goes in a fenced `bash` block or a `snippet` example, not in a `command` example.
+  goes in a fenced `shell` block or a `snippet` example, not in a `command` example. A CI snippet passes
+  `${{ github.* }}` and `${{ inputs.* }}` values through `env:`, never inline in `run:`.
 - **Input files.** Show complete files only for formats that users author, such as `.buildmark.yaml`, and describe
   formats that the tool produces (build notes, TRX, JUnit) in prose. A card cannot save a file whose name starts
   with a dot, so `.buildmark.yaml` appears as a fenced `yaml` block in the card body. When a card's examples read
   it, keep a copy in `test/DemaConsulting.BuildMark.Tests/TestData/HelpExamples/<card id>.buildmark.yaml`; the
   example-runner test copies it into `invocation.WorkingDirectory` as `.buildmark.yaml` before running the tool. A
   copy of a sample shown in a card must equal the sample.
-- **Width.** A printed card may not be wider than 120 characters. Links print as full commands (`[[#name]]` as
-  about 50 characters) and `{{version}}` of a development build as about 46, so keep body lines near 75 characters
-  with at most one link each.
-- **Text.** Cards are linted and spell-checked like any Markdown file: no body line starting with `#`, no wide
-  tables, and every fenced block names its language.
+- **Body.** Write for the terminal as HelpCards' [Write for the Terminal][helpcards-terminal] guidance says: no
+  tables, `- TERM: description` lists, light markup, real commands in short `shell` blocks, links only as
+  parenthetical references, purpose first, and uppercase placeholders (`FILE`, `N`). Text output re-wraps prose
+  after links expand, so do not wrap by hand around links. A printed card, fenced blocks included, may not be wider
+  than 120 characters.
+- **Text.** Cards are linted and spell-checked like any Markdown file, and every fenced block names its language.
+
+[helpcards-terminal]: https://github.com/demaconsulting/HelpCards/blob/main/docs/user_guide/writing-cards.md#write-for-the-terminal
 
 Run `pwsh ./build.ps1 -Changed` after changing a card. The `HelpCommand` unit tests validate every card, with
 warnings treated as errors, and check its printed width; an integration test runs every command example against

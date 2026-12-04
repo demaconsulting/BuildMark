@@ -22,9 +22,11 @@ examples:
     description: A GitHub Actions step that writes the build notes with the token of the job.
     content: |
       - name: Write build notes
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: dotnet buildmark --build-version ${{ github.ref_name }} --report build-notes.md
+          BRANCH: ${{ github.ref_name }}
+        run: dotnet buildmark --build-version "$BRANCH" --report build-notes.md
   - name: azure-step
     kind: snippet
     language: yaml
