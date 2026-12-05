@@ -9,6 +9,7 @@ release record without depending on the GitHub user interface.
 ### Features Used
 
 - `--sarif <file>` to read the CodeQL SARIF output.
+- `--exclude <glob>` to drop findings in build outputs from the report.
 - `--report <markdown>`, `--heading <text>`, and `--depth <n>` to write the report.
 - `--validate --results <trx>` self-validation.
 
@@ -18,9 +19,12 @@ SarifMark is a dotnet local tool restored from `.config/dotnet-tools.json`. The 
 uploads `csharp.sarif`, and the `build-docs` job runs:
 
 - `dotnet sarifmark --validate --results artifacts/sarifmark-self-validation.trx`
-- `dotnet sarifmark --sarif artifacts/csharp.sarif --report
-  docs/code_quality/generated/codeql-quality.md --heading "BuildMark CodeQL Analysis"
+- `dotnet sarifmark --sarif artifacts/csharp.sarif --exclude "**/obj/**" --exclude "**/bin/**"
+  --report docs/code_quality/generated/codeql-quality.md --heading "BuildMark CodeQL Analysis"
   --depth 1`
+
+Findings in build outputs (source-generator code under `obj/` and anything under `bin/`) are
+excluded from the report because they are not authored code.
 
 The report is compiled into the Code Quality document by Pandoc and WeasyPrint. No configuration
 file is used.
