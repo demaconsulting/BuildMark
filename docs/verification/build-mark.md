@@ -109,7 +109,7 @@ This scenario is tested by `BuildMark_ResultsParameter_IsAccepted`.
 code 0. This scenario is tested by `BuildMark_LintFlag_IsAccepted`.
 
 **BuildMark_HelpTopics_HelpVerb_ListsTopics**: Invoke the tool with `help` as the sole argument;
-assert exit code is 0, the output lists every topic with its command, and no banner is printed.
+assert exit code is 0, the output lists every topic under the help command, and no banner is printed.
 This scenario is tested by `BuildMark_HelpTopics_HelpVerb_ListsTopics`.
 
 **BuildMark_HelpTopics_UnknownTopic_ReturnsUsageError**: Invoke the tool with `help no-such-topic`;
