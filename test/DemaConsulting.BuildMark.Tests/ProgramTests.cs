@@ -261,7 +261,12 @@ public class ProgramTests
             // Assert: the topic index is printed without the banner, and the exit code is success
             var output = outWriter.ToString();
             Assert.Equal(0, result);
-            Assert.Contains($"{HelpCommand.ToolName} help {HelpCommand.RootCardIds[0]}", output);
+            Assert.Contains($"{HelpCommand.ToolName} help <topic>", output);
+            foreach (var topic in HelpCommand.RootCardIds)
+            {
+                Assert.Contains(topic, output);
+            }
+
             Assert.DoesNotContain("Copyright", output);
         }
         finally
