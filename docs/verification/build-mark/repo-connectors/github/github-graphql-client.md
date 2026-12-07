@@ -9,7 +9,7 @@ missing required properties, HTTP errors, invalid JSON, single-item responses, a
 pagination.
 
 | Test File | Method Tested | Test Count |
-| --- | --- | --- |
+| -------------------------------------------- | -------------------------------------- | ---------- |
 | `GitHubGraphQLClientFindIssueIdsTests.cs` | `FindIssueIdsLinkedToPullRequestAsync` | 8 |
 | `GitHubGraphQLClientGetAllIssuesTests.cs` | `GetAllIssuesAsync` | 8 |
 | `GitHubGraphQLClientGetAllTagsTests.cs` | `GetAllTagsAsync` | 8 |
@@ -20,7 +20,7 @@ pagination.
 ##### Dependencies
 
 | Mock / Stub | Reason |
-| --- | --- |
+| ------------------------ | ------------------------------------------------------- |
 | `MockHttpMessageHandler` | Intercepts HTTP calls; returns controlled JSON payloads |
 
 ##### Test Environment
