@@ -37,7 +37,7 @@ file at the end of the run.
 The five self-tests each exercise a distinct aspect of the tool:
 
 | Test Name | What It Verifies |
-| --- | --- |
+| -------------------------------------- | ----------------------------------------------------------------------- |
 | `BuildMark_MarkdownReportGeneration` | Markdown report is correctly generated from mock data |
 | `BuildMark_GitIntegration` | Git repository connector reads version tags and commits |
 | `BuildMark_IssueTracking` | GitHub issue and pull request tracking works correctly |

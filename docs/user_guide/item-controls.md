@@ -37,7 +37,7 @@ visibility: internal
 The `visibility` field explicitly overrides the default visibility rules for an item.
 
 | Value | Behavior |
-| :--- | :--- |
+| :---- | :-------- |
 | `public` | Force-include the item in build notes, overriding any default exclusion. |
 | `internal` | Force-exclude the item from build notes, overriding any default inclusion. |
 

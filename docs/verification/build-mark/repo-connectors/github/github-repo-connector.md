@@ -11,7 +11,7 @@ commit SHAs and substring label matching.
 ##### Dependencies
 
 | Mock / Stub | Reason |
-| --- | --- |
+| ------------------------ | -------------------------------------------------------- |
 | `MockHttpMessageHandler` | Intercepts all HTTP calls to the GitHub GraphQL endpoint |
 
 ##### Test Environment
