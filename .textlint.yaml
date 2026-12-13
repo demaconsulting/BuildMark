@@ -47,6 +47,7 @@ words:
   - ACCESSTOKEN
   - Dema
   - DEMA
+  - cyclonedx
   - demaconsulting
   - distinguishability
   - dotnettool
@@ -62,6 +63,8 @@ words:
   - SARIF
   - sarif
   - Sarif
+  - sbommark
+  - sboms
   - Sensmetry
   - shopt
   - snupkg

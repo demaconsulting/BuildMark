@@ -27,10 +27,13 @@ The OTS tools fall into four functional groups:
 
 - **Test framework** — the xUnit packages referenced by the test project and consumed by
   `dotnet test`.
-- **Build pipeline tools** — VersionMark, SarifMark, SonarMark, SonarScanner, ReviewMark,
+- **Build pipeline tools** — VersionMark, SarifMark, SbomMark, SonarMark, SonarScanner, ReviewMark,
   ReqStream, and FileAssert are dotnet local tools invoked by the GitHub Actions workflow and, for
   linting, by `lint.ps1`. Each performs one compliance step such as recording tool versions,
-  submitting or publishing quality analyses, or enforcing review and traceability coverage.
+  embedding and checking the package SBOMs, submitting or publishing quality analyses, or enforcing
+  review and traceability coverage. SbomMark is also a build-time package reference of the tool
+  project (`DemaConsulting.SbomMark.MSBuild`, `PrivateAssets="all"`) that embeds the SBOMs during
+  `dotnet pack`.
 - **Lint tools** — YamlLint (YAML formatting), TextLint (spelling), LintMark (Markdown
   formatting), and SysML2Tools (model checking) are dotnet local tools run by `lint.ps1` in the
   quality-checks job; YamlLint and LintMark also apply their fixes through `fix.ps1`.
@@ -58,6 +61,7 @@ self-validation. It is the product itself, not an OTS item, so it is neither pin
 | ReqStream | Tool | Enforces requirements traceability against TRX test-result files |
 | ReviewMark | Tool | Generates the review plan and review report from `.reviewmark.yaml` |
 | SarifMark | Tool | Converts CodeQL SARIF results into a Markdown quality report |
+| SbomMark | Tool | Embeds the CycloneDX and SPDX SBOMs in the package, then verifies and checks them |
 | SonarMark | Tool | Generates a SonarCloud quality and security metrics report |
 | SonarScanner | Tool | Submits the static analysis and coverage of the build to SonarCloud |
 | SysML2Tools | Tool | Checks the SysML2 model and renders its views to SVG |
@@ -117,13 +121,16 @@ published SBOM.
   DemaConsulting.HelpCards is qualified by the `HelpCommand` unit tests and by the integration
   test that runs every help example against the built tool (see *DemaConsulting.HelpCards
   Verification*).
-- **Self-validation**: VersionMark, SarifMark, SonarMark, ReviewMark, ReqStream,
+- **Self-validation**: VersionMark, SarifMark, SbomMark, SonarMark, ReviewMark, ReqStream,
   FileAssert, YamlLint, TextLint, LintMark, SysML2Tools, and CanvasNet run `--validate` in CI and
   write TRX results consumed by ReqStream. DemaConsulting.TestResults is qualified by the
   `Validation` tests that write real TRX and JUnit files (see *DemaConsulting.TestResults
   Verification*).
 - **Analysis submission**: SonarScanner has no self-validation; FileAssert checks after its `end`
   step that it recorded the analysis task it submitted to SonarCloud.
+- **Package assertion**: FileAssert asserts that the package built by CI carries both the
+  CycloneDX and the SPDX SBOM that SbomMark embedded, in addition to SbomMark's own `verify` and
+  `check` steps.
 - **Downstream assertion**: Pandoc and WeasyPrint outputs are checked by FileAssert for every
   document collection, and FileAssert asserts that SysML2Tools rendered every declared design view.
 - **Implicit qualification**: xUnit is qualified by the passing of the full test suite on every

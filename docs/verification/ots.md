@@ -14,5 +14,6 @@ Runtime OTS items (YamlDotNet, GraphQL.Client, DemaConsulting.HelpCards, and
 DemaConsulting.TestResults) ship with the tool and are verified by tests in
 `DemaConsulting.BuildMark.Tests` that use the real libraries. OTS tools never ship and are verified
 by the evidence they produce in CI: their self-validation results (`--validate --results`), the
-test run itself for xUnit, and a FileAssert check of the submitted analysis for SonarScanner, which
-has no self-validation. Their verification documents are in `ots/tools/`.
+test run itself for xUnit, a FileAssert check of the submitted analysis for SonarScanner, which
+has no self-validation, and, for SbomMark, a `verify` and `check` of the built package plus a
+FileAssert check of its embedded SBOMs. Their verification documents are in `ots/tools/`.

@@ -50,6 +50,7 @@ OTS tools verified in this document:
 - **ReqStream** — requirements traceability tool.
 - **ReviewMark** — code review enforcement tool.
 - **SarifMark** — SARIF report generation tool.
+- **SbomMark** — package SBOM generation and checking tool.
 - **SonarMark** — SonarCloud report generation tool.
 - **SonarScanner** — SonarCloud static analysis scanner.
 - **SysML2Tools** — SysML2 model checker and diagram renderer.

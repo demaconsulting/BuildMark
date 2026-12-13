@@ -69,6 +69,17 @@ sections:
           - SonarMark_HotSpotsRetrieval
           - SonarMark_MarkdownReportGeneration
 
+      - id: BuildMark-Quality-SupplyChainTransparency
+        title: The repository shall rely on SbomMark to embed and check the SBOMs of its tool package.
+        tags:
+          - quality
+        justification: |
+          Consumers of the tool package depend on its software bill of materials to inventory the
+          components it ships. SbomMark generates the SBOMs during packing and verifies and checks
+          them in CI. This requirement roots the SbomMark OTS requirement so it is not orphaned.
+        children:
+          - BuildMark-OTS-SbomMark
+
       - id: BuildMark-Quality-PeerReview
         title: The repository shall generate and enforce peer-review plans and reports for all reviewable files.
         tags:
