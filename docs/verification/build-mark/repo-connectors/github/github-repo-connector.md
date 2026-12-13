@@ -262,9 +262,9 @@ corresponding environment variable is not set (null).
 ###### GitHubRepoConnector_ParseGitHubUrl_GHECloud_HTTPS_ReturnsOwnerAndRepo
 
 **Scenario**: `ParseGitHubUrl` is called with a GitHub Enterprise Cloud HTTPS URL
-(`https://hiarc.ghe.com/BreakAway/PyStubGenerator`).
+(`https://contoso.ghe.com/ExampleOrg/ExampleRepo`).
 
-**Expected**: Returns owner `"BreakAway"` and repo `"PyStubGenerator"`.
+**Expected**: Returns owner `"ExampleOrg"` and repo `"ExampleRepo"`.
 
 **Requirement coverage**: `BuildMark-GitHub-ParseUrl-HTTPS`
 

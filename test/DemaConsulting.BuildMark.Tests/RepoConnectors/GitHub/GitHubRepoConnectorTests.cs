@@ -1233,11 +1233,11 @@ public class GitHubRepoConnectorTests
             BindingFlags.NonPublic | BindingFlags.Static);
 
         // Act: invoke ParseGitHubUrl with a GitHub Enterprise Cloud (*.ghe.com) HTTPS URL
-        var result = ((string owner, string repo))method!.Invoke(null, new object[] { "https://hiarc.ghe.com/BreakAway/PyStubGenerator" })!;
+        var result = ((string owner, string repo))method!.Invoke(null, new object[] { "https://contoso.ghe.com/ExampleOrg/ExampleRepo" })!;
 
         // Assert: owner and repo are extracted correctly from the GHE Cloud hostname
-        Assert.Equal("BreakAway", result.owner);
-        Assert.Equal("PyStubGenerator", result.repo);
+        Assert.Equal("ExampleOrg", result.owner);
+        Assert.Equal("ExampleRepo", result.repo);
     }
 
     /// <summary>
