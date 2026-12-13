@@ -39,6 +39,7 @@ OTS tools, which build, test, and document BuildMark but never ship (the `Toolch
 - **ReqStream** — requirements traceability tool.
 - **ReviewMark** — file review enforcement tool.
 - **SarifMark** — SARIF report generation tool.
+- **SbomMark** — package SBOM generation and checking tool.
 - **SonarMark** — SonarCloud report generation tool.
 - **SysML2Tools** — SysML2 model checker and diagram renderer.
 - **TextLint** — spell checker.

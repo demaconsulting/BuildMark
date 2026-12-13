@@ -8,10 +8,10 @@
         "dotnet-sonarscanner"
       ]
     },
-    "microsoft.sbom.dotnettool": {
-      "version": "4.1.13",
+    "demaconsulting.sbommark.tool": {
+      "version": "0.1.0-beta.2",
       "commands": [
-        "sbom-tool"
+        "sbommark"
       ]
     },
     "demaconsulting.spdxtool": {
