@@ -22,8 +22,10 @@ can use them to inventory its dependencies and match them against vulnerability 
 The MSBuild extension is a build-time package reference of the tool project
 (`PrivateAssets="all"`), so it never becomes a dependency of the tool package. The tool project sets
 no SBOM identity or supplier properties: the identity of the SBOM comes from the nuspec of the package,
-and its supplier defaults to the package authors. It sets only `SbomMarkConformance` to `ntia-2021`, so
-that `dotnet pack` evaluates the same conformance profile as the CI gate. The tool is multi-targeted,
+and its supplier defaults to the package authors. It sets `SbomMarkConformance` to `ntia-2021`, so
+that `dotnet pack` evaluates the same conformance profile as the CI gate. It also lists `SBM3046` and
+`SBM3049` in `WarningsNotAsErrors`, so that a stale license review stays a visible warning instead of failing
+the build. The tool is multi-targeted,
 so the package ships one runtime folder per target framework, and every shipped binary is recorded
 under the component that brought it. Build-only packages (analyzers, SourceLink, and the SbomMark
 extension itself) are recorded as excluded components and ship no file. The project references no
@@ -47,5 +49,5 @@ runs on the repository.
 
 The shipped third-party packages carry reviewed concluded licenses in the SBOMs: the tool project states
 each review with a `SbomMarkConclude` item (package, reviewed version range, declared license, concluded
-license, and reason), so a changed license or a new major version surfaces as a build warning until it is
-reviewed again.
+license, and reason), so a changed license or a version outside the reviewed range (the next major version, or
+the next minor version for 0.x packages) surfaces as a build warning until it is reviewed again.
