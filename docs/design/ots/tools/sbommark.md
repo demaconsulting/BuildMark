@@ -44,3 +44,8 @@ process call with no persistent state.
 BuildMark installs its own package from the build artifacts to generate its build notes and to run
 the integration tests, so the package that SbomMark describes is the same package that the pipeline
 runs on the repository.
+
+The shipped third-party packages carry reviewed concluded licenses in the SBOMs: the tool project states
+each review with a `SbomMarkConclude` item (package, reviewed version range, declared license, concluded
+license, and reason), so a changed license or a new major version surfaces as a build warning until it is
+reviewed again.
