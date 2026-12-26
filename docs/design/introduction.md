@@ -32,10 +32,10 @@ Runtime OTS items, linked into the tool and shipped with it (integration and usa
 OTS tools, which build, test, and document BuildMark but never ship (the `Toolchain` in
 `docs/sysml2/model/tools.sysml`):
 
-- **CanvasNet** — diagram drawing tool used as a Pandoc filter.
+- **CanvasNet** — hero image drawing and comparison tool.
 - **FileAssert** — generated document assertion tool.
 - **LintMark** — Markdown formatting checker.
-- **Pandoc** — Markdown-to-HTML document conversion tool.
+- **PrintMark** — Markdown-to-PDF document compiler.
 - **ReqStream** — requirements traceability tool.
 - **ReviewMark** — file review enforcement tool.
 - **SarifMark** — SARIF report generation tool.
@@ -44,7 +44,6 @@ OTS tools, which build, test, and document BuildMark but never ship (the `Toolch
 - **SysML2Tools** — SysML2 model checker and diagram renderer.
 - **TextLint** — spell checker.
 - **VersionMark** — tool version capture tool.
-- **WeasyPrint** — HTML-to-PDF renderer.
 - **xUnit** — unit testing framework.
 - **SonarScanner** — SonarCloud static analysis scanner.
 - **YamlLint** — YAML linter and auto-fixer.

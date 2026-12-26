@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640">
   <!-- The README hero banner. Version tags, pull requests, GitHub issues, and Azure DevOps work items flow into the
-       buildmark tool, and come out as Markdown build notes, a PDF made from them by Pandoc, release notes, and a CI pipeline artifact.
+       buildmark tool, and come out as Markdown build notes, a PDF made from them by PrintMark, release notes, and a CI pipeline artifact.
        The definitions and the left panel follow the shared DEMA Consulting hero (CanvasNet docs/images/hero). -->
   <defs>
     <style>
@@ -278,7 +278,7 @@
     <rect class="bar" x="802" y="512" width="28" height="6" rx="3"/>
     <text class="label" x="728" y="585">Markdown notes</text>
 
-    <!-- A PDF document made by Pandoc -->
+    <!-- A PDF document made by PrintMark -->
     <rect class="card" x="889" y="390" width="220" height="210" rx="16"/>
     <rect class="panel" x="897" y="398" width="204" height="152" rx="10"/>
     <path class="page" d="M952 408 L1034 408 L1050 424 L1050 542 L952 542 Z"/>
@@ -292,7 +292,7 @@
     <text class="mini" x="960" y="511" fill="#ffffff" text-anchor="middle">PDF</text>
     <rect class="bar" x="1004" y="500" width="34" height="5" rx="2.5"/>
     <rect class="bar" x="964" y="528" width="64" height="5" rx="2.5"/>
-    <text class="label" x="999" y="585">PDF via Pandoc</text>
+    <text class="label" x="999" y="585">PDF via PrintMark</text>
 
     <!-- A release with its notes -->
     <rect class="card" x="1122" y="390" width="220" height="210" rx="16"/>

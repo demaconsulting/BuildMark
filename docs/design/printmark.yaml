@@ -1,0 +1,88 @@
+---
+# BuildMark Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - build-mark.md
+      - build-mark/program.md
+      - build-mark/build-notes.md
+      - build-mark/build-notes/build-information.md
+      - build-mark/build-notes/item-info.md
+      - build-mark/build-notes/web-link.md
+      - build-mark/cli.md
+      - build-mark/cli/context.md
+      - build-mark/cli/help-command.md
+      - build-mark/configuration.md
+      - build-mark/configuration/build-mark-config.md
+      - build-mark/configuration/build-mark-config-reader.md
+      - build-mark/configuration/configuration-load-result.md
+      - build-mark/configuration/configuration-issue.md
+      - build-mark/configuration/connector-config.md
+      - build-mark/configuration/github-connector-config.md
+      - build-mark/configuration/azure-devops-connector-config.md
+      - build-mark/configuration/report-config.md
+      - build-mark/configuration/rule-config.md
+      - build-mark/configuration/rule-match-config.md
+      - build-mark/configuration/section-config.md
+      - build-mark/self-test.md
+      - build-mark/self-test/validation.md
+      - build-mark/utilities.md
+      - build-mark/utilities/path-helpers.md
+      - build-mark/utilities/process-runner.md
+      - build-mark/utilities/temporary-directory.md
+      - build-mark/version.md
+      - build-mark/version/version-comparable.md
+      - build-mark/version/version-semantic.md
+      - build-mark/version/version-tag.md
+      - build-mark/version/version-interval.md
+      - build-mark/version/version-interval-set.md
+      - build-mark/version/version-commit-tag.md
+      - build-mark/repo-connectors.md
+      - build-mark/repo-connectors/i-repo-connector.md
+      - build-mark/repo-connectors/repo-connector-base.md
+      - build-mark/repo-connectors/item-router.md
+      - build-mark/repo-connectors/item-controls-info.md
+      - build-mark/repo-connectors/item-controls-parser.md
+      - build-mark/repo-connectors/repo-connector-factory.md
+      - build-mark/repo-connectors/github.md
+      - build-mark/repo-connectors/github/github-repo-connector.md
+      - build-mark/repo-connectors/github/github-graphql-client.md
+      - build-mark/repo-connectors/github/github-graphql-types.md
+      - build-mark/repo-connectors/mock.md
+      - build-mark/repo-connectors/mock/mock-repo-connector.md
+      - build-mark/repo-connectors/azure-devops.md
+      - build-mark/repo-connectors/azure-devops/azure-devops-repo-connector.md
+      - build-mark/repo-connectors/azure-devops/azure-devops-rest-client.md
+      - build-mark/repo-connectors/azure-devops/azure-devops-api-types.md
+      - build-mark/repo-connectors/azure-devops/work-item-mapper.md
+      - ots.md
+      - ots/graphql-client.md
+      - ots/help-cards.md
+      - ots/test-results.md
+      - ots/yaml-dot-net.md
+      - ots/tools/canvasnet.md
+      - ots/tools/fileassert.md
+      - ots/tools/lintmark.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/reviewmark.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/sysml2tools.md
+      - ots/tools/textlint.md
+      - ots/tools/versionmark.md
+      - ots/tools/xunit.md
+      - ots/tools/yamllint.md

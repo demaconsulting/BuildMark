@@ -1,24 +1,43 @@
-## CanvasNet
+## CanvasNet Tool Verification
+
+This document provides the verification evidence for the `CanvasNet` OTS software item.
+
+### Required Functionality
+
+The CanvasNet tool renders the README hero image from its SVG source and compares images, which
+`docs/images/render-hero.ps1` uses to draw the hero image and to check that the committed image is current.
 
 ### Verification Approach
 
-CanvasNet is an OTS build tool. Verification is achieved through the tool's built-in
-self-validation (`--validate`) executed in the CI pipeline, which writes its results to a TRX
-file. The self-tests run the Pandoc filter protocol and draw Mermaid diagrams. CanvasNet is also
-exercised by every document build, which stops if a diagram cannot be drawn.
-
-### Evidence
-
-The CI pipeline step `Run CanvasNet self-validation` in the `build-docs` job executes:
-
-```bash
-dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx
-```
-
-The resulting TRX file is consumed by ReqStream to satisfy the CanvasNet OTS requirements.
+The CI build-docs job (Windows) runs `dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx`
+before the first document is compiled, exercising the tool's built-in self-validation suite and recording the
+results for ReqStream. The job then runs `pwsh docs/images/render-hero.ps1 -Check`, which uses the render and
+compare features on the real hero image: it draws `docs/images/hero.svg` again and compares it with the committed
+`hero.png`, failing the build when they differ. A passing job is evidence that both features work against the
+repository's own drawing.
 
 ### Test Scenarios
 
-- *CanvasNet self-validation*: CI pipeline executes
-  `dotnet canvasnet --validate --results artifacts/canvasnet-self-validation.trx`;
-  expects exit code 0 and a TRX file in which every self-test passes.
+#### CanvasNetTool_RenderSvg
+
+**Scenario**: Self-validation renders a drawing to SVG.
+
+**Expected**: A well-formed SVG is written.
+
+**Requirement coverage**: `BuildMark-OTS-CanvasNet-Render`.
+
+#### CanvasNetTool_RenderPng
+
+**Scenario**: Self-validation renders a drawing to PNG.
+
+**Expected**: A PNG of the requested size is written.
+
+**Requirement coverage**: `BuildMark-OTS-CanvasNet-Render`.
+
+#### CanvasNetTool_Compare
+
+**Scenario**: Self-validation compares two images against thresholds.
+
+**Expected**: The comparison result honors the thresholds.
+
+**Requirement coverage**: `BuildMark-OTS-CanvasNet-Render`.

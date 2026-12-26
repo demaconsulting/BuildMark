@@ -3,7 +3,7 @@
 ### Purpose
 
 LintMark checks the formatting of every Markdown file so that the documents compile consistently
-with Pandoc and read consistently in the repository.
+with PrintMark and read consistently in the repository.
 
 ### Features Used
 

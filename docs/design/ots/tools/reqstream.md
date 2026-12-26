@@ -31,4 +31,4 @@ live under `docs/reqstream/` and are included from `requirements.yaml`.
 
 This step runs after all test, self-validation, and FileAssert TRX files are collected, so it
 sees all evidence. The generated Markdown is compiled into the Requirements and Trace Matrix
-documents by Pandoc and WeasyPrint.
+documents by PrintMark.

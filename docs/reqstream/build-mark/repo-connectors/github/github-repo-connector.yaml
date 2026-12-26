@@ -85,7 +85,7 @@ sections:
                     title: GitHub SSH URL parsing
                     justification: >
                       The GitHubRepoConnector class shall parse owner and repository name from
-                      SSH-format GitHub remote URLs (git@<host>:owner/repo.git), supporting
+                      SSH-format GitHub remote URLs (`git@<host>:owner/repo.git`), supporting
                       github.com, GitHub Enterprise Cloud (*.ghe.com), and GitHub Enterprise
                       Server (on-premises) hosts.
                     tests:
@@ -96,7 +96,7 @@ sections:
                     title: GitHub HTTPS URL parsing
                     justification: >
                       The GitHubRepoConnector class shall parse owner and repository name from
-                      HTTPS-format GitHub remote URLs (https://<host>/owner/repo), supporting
+                      HTTPS-format GitHub remote URLs (`https://<host>/owner/repo`), supporting
                       github.com, GitHub Enterprise Cloud (*.ghe.com), and GitHub Enterprise
                       Server (on-premises) hosts.
                     tests:

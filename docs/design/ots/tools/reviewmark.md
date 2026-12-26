@@ -25,5 +25,5 @@ ReviewMark is a dotnet local tool restored from `.config/dotnet-tools.json` and 
   docs/code_review_plan/generated/plan.md --plan-depth 1 --report
   docs/code_review_report/generated/report.md --report-depth 1`.
 
-The plan and report are compiled into PDFs by Pandoc and WeasyPrint. `--enforce` is not yet
+The plan and report are compiled into PDFs by PrintMark. `--enforce` is not yet
 passed because the review evidence store is still being populated.

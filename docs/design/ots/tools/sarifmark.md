@@ -26,5 +26,5 @@ uploads `csharp.sarif`, and the `build-docs` job runs:
 Findings in build outputs (source-generator code under `obj/` and anything under `bin/`) are
 excluded from the report because they are not authored code.
 
-The report is compiled into the Code Quality document by Pandoc and WeasyPrint. No configuration
+The report is compiled into the Code Quality document by PrintMark. No configuration
 file is used.
