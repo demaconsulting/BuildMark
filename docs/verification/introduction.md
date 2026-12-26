@@ -43,10 +43,10 @@ Runtime OTS items verified in this document:
 
 OTS tools verified in this document:
 
-- **CanvasNet** — diagram drawing tool used as a Pandoc filter.
+- **CanvasNet** — hero image drawing and comparison tool.
 - **FileAssert** — file content assertion tool.
 - **LintMark** — Markdown formatting checker.
-- **Pandoc** — document conversion tool.
+- **PrintMark** — Markdown-to-PDF document compiler.
 - **ReqStream** — requirements traceability tool.
 - **ReviewMark** — code review enforcement tool.
 - **SarifMark** — SARIF report generation tool.
@@ -56,7 +56,6 @@ OTS tools verified in this document:
 - **SysML2Tools** — SysML2 model checker and diagram renderer.
 - **TextLint** — spell checker.
 - **VersionMark** — tool version capture tool.
-- **WeasyPrint** — HTML-to-PDF renderer.
 - **xUnit** — unit testing framework.
 - **YamlLint** — YAML linter and auto-fixer.
 
