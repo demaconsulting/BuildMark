@@ -18,15 +18,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-using YamlDotNet.Core;
-using YamlDotNet.RepresentationModel;
+using SharpYaml;
+using SharpYaml.Model;
 
 namespace DemaConsulting.BuildMark.Configuration;
 
 /// <summary>
 ///     Reads the optional BuildMark configuration file.
 /// </summary>
-public static class BuildMarkConfigReader
+public static partial class BuildMarkConfigReader
 {
     /// <summary>
     ///     Reads and parses the optional configuration file.
@@ -42,35 +42,29 @@ public static class BuildMarkConfigReader
             return new ConfigurationLoadResult(null, []);
         }
 
-        // Read the file content and parse with YamlDotNet.
+        // Read the file content and parse with SharpYaml.
         var text = await File.ReadAllTextAsync(filePath).ConfigureAwait(false);
         List<ConfigurationIssue> issues = [];
 
-        YamlDocument document;
+        YamlElement? root;
         try
         {
-            var stream = new YamlStream();
-            using var reader = new StringReader(text);
-            stream.Load(reader);
-
-            // An empty or comment-only file produces no documents.
-            if (stream.Documents.Count == 0)
-            {
-                return new ConfigurationLoadResult(new BuildMarkConfig(), []);
-            }
-
-            document = stream.Documents[0];
+            root = LoadDocument(text);
         }
         catch (YamlException ex)
         {
-            // Convert YamlDotNet parse errors into ConfigurationIssue records.
-            // YamlDotNet 17+ reports 1-based line numbers; use ex.Start.Line directly.
-            var line = (int)ex.Start.Line;
-            AddError(issues, filePath, line > 0 ? line : 1, ex.InnerException?.Message ?? ex.Message);
+            // Convert SharpYaml parse errors into ConfigurationIssue records.
+            AddError(issues, filePath, LineOf(ex.Start), Describe(ex));
             return new ConfigurationLoadResult(null, issues);
         }
 
-        var config = ParseDocument(filePath, document, issues);
+        // An empty or comment-only file produces no documents.
+        if (root is null)
+        {
+            return new ConfigurationLoadResult(new BuildMarkConfig(), []);
+        }
+
+        var config = ParseDocument(filePath, root, issues);
 
         // Return null config whenever parsing produced one or more errors.
         return issues.Any(issue => issue.Severity == ConfigurationIssueSeverity.Error)
@@ -87,7 +81,7 @@ public static class BuildMarkConfigReader
     {
         // Accept either a direct file path or a repository root.
         return Directory.Exists(path)
-            ? Path.Combine(path, ".buildmark.yaml")
+            ? System.IO.Path.Combine(path, ".buildmark.yaml")
             : path;
     }
 
@@ -95,18 +89,18 @@ public static class BuildMarkConfigReader
     ///     Parses the YAML document root into a <see cref="BuildMarkConfig" />.
     /// </summary>
     /// <param name="filePath">The configuration file path.</param>
-    /// <param name="document">The parsed YAML document.</param>
+    /// <param name="rootNode">The root node of the parsed YAML document.</param>
     /// <param name="issues">The collected issues.</param>
     /// <returns>The parsed configuration.</returns>
     private static BuildMarkConfig ParseDocument(
         string filePath,
-        YamlDocument document,
+        YamlElement rootNode,
         List<ConfigurationIssue> issues)
     {
         // The root must be a mapping node.
-        if (document.RootNode is not YamlMappingNode root)
+        if (rootNode is not YamlMapping root)
         {
-            AddError(issues, filePath, GetLine(document.RootNode), "Configuration file must be a YAML mapping.");
+            AddError(issues, filePath, GetLine(rootNode), "Configuration file must be a YAML mapping.");
             return new BuildMarkConfig();
         }
 
@@ -114,7 +108,7 @@ public static class BuildMarkConfigReader
         ConnectorConfig? connector = null;
         ReportConfig? report = null;
 
-        foreach (var entry in root.Children)
+        foreach (var entry in EntriesOf(root))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -153,11 +147,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed connector configuration.</returns>
     private static ConnectorConfig ParseConnector(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // The connector value must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Connector must be a YAML mapping.");
             return new ConnectorConfig();
@@ -167,7 +161,7 @@ public static class BuildMarkConfigReader
         GitHubConnectorConfig? gitHub = null;
         AzureDevOpsConnectorConfig? azureDevOps = null;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -202,11 +196,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed report configuration.</returns>
     private static ReportConfig ParseReport(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // The report value must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Report must be a YAML mapping.");
             return new ReportConfig();
@@ -216,7 +210,7 @@ public static class BuildMarkConfigReader
         int? depth = null;
         bool? includeKnownIssues = null;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -262,7 +256,7 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed depth value, or null if invalid.</returns>
     private static int? ParseReportDepth(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         var depthStr = GetScalarValue(node);
@@ -285,7 +279,7 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed boolean value, or null if invalid.</returns>
     private static bool? ParseReportIncludeKnownIssues(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         var boolStr = GetScalarValue(node);
@@ -308,11 +302,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed GitHub connector configuration.</returns>
     private static GitHubConnectorConfig ParseGitHubConnector(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // The GitHub connector value must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "GitHub connector must be a YAML mapping.");
             return new GitHubConnectorConfig();
@@ -323,7 +317,7 @@ public static class BuildMarkConfigReader
         string? baseUrl = null;
         string? tokenVariable = null;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -407,7 +401,7 @@ public static class BuildMarkConfigReader
     /// </summary>
     /// <param name="node">The YAML node to extract a value from.</param>
     /// <returns>The scalar value, or null if the value is empty or whitespace.</returns>
-    private static string? GetOptionalScalarValue(YamlNode node)
+    private static string? GetOptionalScalarValue(YamlElement node)
     {
         var value = GetScalarValue(node);
         return string.IsNullOrWhiteSpace(value) ? null : value;
@@ -422,11 +416,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed Azure DevOps connector configuration.</returns>
     private static AzureDevOpsConnectorConfig ParseAzureDevOpsConnector(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // The Azure DevOps connector value must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Azure DevOps connector must be a YAML mapping.");
             return new AzureDevOpsConnectorConfig();
@@ -439,7 +433,7 @@ public static class BuildMarkConfigReader
         string? tokenVariable = null;
         string? areaPath = null;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -480,9 +474,9 @@ public static class BuildMarkConfigReader
                     // so that a mis-typed config produces a clear error rather than silently disabling
                     // area-path filtering. An explicit empty string ("") is preserved as-is to allow
                     // the caller to distinguish "empty string (disable filter)" from "absent (use default)".
-                    if (entry.Value is YamlScalarNode areaPathScalar)
+                    if (entry.Value is YamlValue areaPathScalar)
                     {
-                        areaPath = areaPathScalar.Value ?? string.Empty;
+                        areaPath = TextOf(areaPathScalar);
                     }
                     else
                     {
@@ -519,18 +513,18 @@ public static class BuildMarkConfigReader
     /// <param name="issues">The collected issues.</param>
     private static void ParseSections(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<SectionConfig> sections,
         List<ConfigurationIssue> issues)
     {
         // The sections value must be a sequence node.
-        if (node is not YamlSequenceNode sequence)
+        if (node is not YamlSequence sequence)
         {
             AddError(issues, filePath, GetLine(node), "Sections must be a YAML sequence.");
             return;
         }
 
-        sections.AddRange(sequence.Children
+        sections.AddRange(sequence
             .Select(item => ParseSectionItem(filePath, item, issues))
             .Where(section => !string.IsNullOrEmpty(section.Id) && !string.IsNullOrEmpty(section.Title)));
     }
@@ -544,11 +538,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed section configuration.</returns>
     private static SectionConfig ParseSectionItem(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // Each section item must be a mapping node with id and title.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Section entries must be YAML mappings.");
             return new SectionConfig();
@@ -559,7 +553,7 @@ public static class BuildMarkConfigReader
         var idInvalid = false;
         var titleInvalid = false;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -603,18 +597,18 @@ public static class BuildMarkConfigReader
     /// <param name="issues">The collected issues.</param>
     private static void ParseRules(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<RuleConfig> rules,
         List<ConfigurationIssue> issues)
     {
         // The rules value must be a sequence node.
-        if (node is not YamlSequenceNode sequence)
+        if (node is not YamlSequence sequence)
         {
             AddError(issues, filePath, GetLine(node), "Rules must be a YAML sequence.");
             return;
         }
 
-        foreach (var item in sequence.Children)
+        foreach (var item in sequence)
         {
             rules.Add(ParseRuleItem(filePath, item, issues));
         }
@@ -629,11 +623,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed rule configuration.</returns>
     private static RuleConfig ParseRuleItem(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // Each rule item must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Rule entries must be YAML mappings.");
             return new RuleConfig();
@@ -642,7 +636,7 @@ public static class BuildMarkConfigReader
         RuleMatchConfig? match = null;
         string? route = null;
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -673,11 +667,11 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed rule match configuration.</returns>
     private static RuleMatchConfig ParseRuleMatch(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         List<ConfigurationIssue> issues)
     {
         // The match value must be a mapping node.
-        if (node is not YamlMappingNode mapping)
+        if (node is not YamlMapping mapping)
         {
             AddError(issues, filePath, GetLine(node), "Match must be a YAML mapping.");
             return new RuleMatchConfig();
@@ -685,7 +679,7 @@ public static class BuildMarkConfigReader
 
         var match = new RuleMatchConfig();
 
-        foreach (var entry in mapping.Children)
+        foreach (var entry in EntriesOf(mapping))
         {
             var key = GetScalarValue(entry.Key);
             switch (key)
@@ -717,12 +711,12 @@ public static class BuildMarkConfigReader
     /// <returns>The parsed strings.</returns>
     private static List<string> ParseNodeStringList(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         string fieldName,
         List<ConfigurationIssue> issues)
     {
         // Accept either a scalar value or a sequence of scalars.
-        var nodes = node is YamlSequenceNode sequence ? sequence.Children : (IEnumerable<YamlNode>)[node];
+        IEnumerable<YamlElement> nodes = node is YamlSequence sequence ? sequence : [node];
         return nodes
             .Select(item => ReadScalarValue(filePath, item, fieldName, issues))
             .Where(value => !string.IsNullOrWhiteSpace(value))
@@ -740,13 +734,13 @@ public static class BuildMarkConfigReader
     /// <returns>The scalar value, or null if the node is a mapping or sequence.</returns>
     private static string? ReadScalarValue(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         string fieldName,
         List<ConfigurationIssue> issues)
     {
-        if (node is YamlScalarNode scalar)
+        if (node is YamlValue scalar)
         {
-            return scalar.Value ?? string.Empty;
+            return TextOf(scalar);
         }
 
         AddError(issues, filePath, GetLine(node), $"{fieldName} must be a scalar value.");
@@ -763,7 +757,7 @@ public static class BuildMarkConfigReader
     /// <returns>The scalar value, or null if the value is empty, whitespace, or not a scalar.</returns>
     private static string? ReadOptionalScalarValue(
         string filePath,
-        YamlNode node,
+        YamlElement node,
         string fieldName,
         List<ConfigurationIssue> issues)
     {
@@ -776,9 +770,9 @@ public static class BuildMarkConfigReader
     /// </summary>
     /// <param name="node">The YAML node.</param>
     /// <returns>The scalar value, or an empty string if not a scalar node.</returns>
-    private static string GetScalarValue(YamlNode node)
+    private static string GetScalarValue(YamlElement node)
     {
-        return node is YamlScalarNode scalar ? scalar.Value ?? string.Empty : string.Empty;
+        return node is YamlValue scalar ? TextOf(scalar) : string.Empty;
     }
 
     /// <summary>
@@ -786,10 +780,10 @@ public static class BuildMarkConfigReader
     /// </summary>
     /// <param name="node">The YAML node.</param>
     /// <returns>The 1-based line number.</returns>
-    private static int GetLine(YamlNode node)
+    private static int GetLine(YamlElement node)
     {
-        // YamlDotNet 17+ uses 1-based line numbers; return directly.
-        return (int)node.Start.Line;
+        // SharpYaml counts lines from zero; convert in one place.
+        return LineOf(StartOf(node));
     }
 
     /// <summary>

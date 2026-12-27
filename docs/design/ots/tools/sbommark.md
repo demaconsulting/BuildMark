@@ -6,7 +6,7 @@ SbomMark (`DemaConsulting.SbomMark.MSBuild` and `DemaConsulting.SbomMark.Tool`) 
 BuildMark tool package its software bill of materials (SBOM): a CycloneDX 1.6 and an SPDX 2.3 document that
 describe the package, the components it contains, and the files it ships. Consumers of the package
 can use them to inventory its dependencies and match them against vulnerability data. The tool ships
-the runtime packages it references (HelpCards, TestResults, GraphQL.Client, and YamlDotNet) together with their
+the runtime packages it references (HelpCards, TestResults, GraphQL.Client, and SharpYaml) together with their
 transitive dependencies, so the SBOMs list each of them; the build-time packages are listed only as
 components that do not ship.
 

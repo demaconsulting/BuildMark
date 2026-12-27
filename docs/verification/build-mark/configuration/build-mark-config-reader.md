@@ -7,7 +7,9 @@
 `BuildMarkConfigReader.ReadAsync`, asserting on the returned `ConfigurationLoadResult`. The real
 file system is used; no mocking is required. Tests cover valid GitHub and Azure DevOps
 configurations, alias key support, token-variable validation, area-path parsing, and all malformed
-input error paths.
+input error paths. The YAML library behavior that the reader depends on (anchors and aliases,
+repeated keys, further documents, the nesting and alias limits) is verified by the tests listed in
+the SharpYaml OTS verification document, which are also in `ConfigurationTests.cs`.
 
 #### Test Environment
 

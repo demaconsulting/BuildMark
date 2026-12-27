@@ -19,7 +19,7 @@ sections:
                 tests:
                   - BuildMarkConfigReader_ReadAsync_ValidFile_ReturnsParsedConfiguration
                 children:
-                  - BuildMark-OTS-YamlDotNet-Parse
+                  - BuildMark-OTS-SharpYaml-Parse
 
               - id: BuildMark-ConfigReader-MissingFile
                 title: >-
@@ -41,7 +41,8 @@ sections:
                 tests:
                   - BuildMarkConfigReader_ReadAsync_MalformedFile_ReturnsErrorIssue
                 children:
-                  - BuildMark-OTS-YamlDotNet-SyntaxErrors
+                  - BuildMark-OTS-SharpYaml-SyntaxErrors
+                  - BuildMark-OTS-SharpYaml-Limits
 
               - id: BuildMark-ConfigReader-NonScalarValues
                 title: >-
@@ -57,4 +58,4 @@ sections:
                   - BuildMarkConfigReader_ReadAsync_NonScalarSectionTitle_ReturnsSingleErrorIssue
                   - BuildMarkConfigReader_ReadAsync_NonScalarMatchLabelItem_ReturnsErrorIssue
                 children:
-                  - BuildMark-OTS-YamlDotNet-NodeLocation
+                  - BuildMark-OTS-SharpYaml-NodeLocation

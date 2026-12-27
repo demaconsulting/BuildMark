@@ -10,7 +10,7 @@ Each OTS item chapter below identifies the component's required functionality,
 the verification evidence used to satisfy each OTS requirement, and a coverage
 mapping of OTS requirements to evidence.
 
-Runtime OTS items (YamlDotNet, GraphQL.Client, DemaConsulting.HelpCards, and
+Runtime OTS items (SharpYaml, GraphQL.Client, DemaConsulting.HelpCards, and
 DemaConsulting.TestResults) ship with the tool and are verified by tests in
 `DemaConsulting.BuildMark.Tests` that use the real libraries. OTS tools never ship and are verified
 by the evidence they produce in CI: their self-validation results (`--validate --results`), the

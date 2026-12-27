@@ -5,11 +5,14 @@
 #### Purpose
 
 `BuildMarkConfigReader` is a static utility class responsible for reading and deserializing
-the optional `.buildmark.yaml` file from the repository root. It uses the YamlDotNet library's
-representation model (`YamlStream`) to parse YAML content, then walks the resulting node tree
+the optional `.buildmark.yaml` file from the repository root. It uses the SharpYaml library's
+node tree to parse YAML content, then walks the resulting node tree
 to produce a strongly-typed `BuildMarkConfig` object. The class always returns a
 `ConfigurationLoadResult` and never throws; parse errors and validation warnings are captured
-as `ConfigurationIssue` records within the result.
+as `ConfigurationIssue` records within the result. The class is partial: the part in
+`BuildMarkConfigReader.Yaml.cs` holds everything that depends on how SharpYaml loads text (the
+fixed limits, the checks that the node tree does not make, and the conversion of positions and
+failures), and the part in `BuildMarkConfigReader.cs` reads the node tree.
 
 #### Data Model
 
@@ -31,10 +34,13 @@ N/A — `BuildMarkConfigReader` is a static utility class with no instance state
 
 Resolves `path` to the `.buildmark.yaml` file via `ResolveFilePath` (appending `.buildmark.yaml`
 when `path` is a directory). Reads file content asynchronously, then passes it to
-`YamlStream.Load`. An empty or comment-only file returns a result with a default
-`BuildMarkConfig` and no issues. On a `YamlException`, the exception's start position and
-message are captured as an `Error`-severity `ConfigurationIssue` and a `null`-config result is
-returned. For a successful parse, `ParseDocument` dispatches each top-level YAML key to a
+`LoadDocument`, which reads the whole text as parsing events first (a syntax error in any
+document, a repeated key, and an alias of an unknown anchor are refused) and then builds the node
+tree of the first document with a nesting limit of 64 levels and an alias expansion limit of
+100,000 nodes. An empty or comment-only file returns a result with a default
+`BuildMarkConfig` and no issues. On a `YamlException`, the line of the exception's start position
+and its reason are captured as an `Error`-severity `ConfigurationIssue` and a `null`-config result
+is returned. For a successful parse, `ParseDocument` dispatches each top-level YAML key to a
 dedicated private parser that populates the corresponding data record; unrecognized keys and
 invalid node types produce `Error`-severity issues. Scalar fields are read through
 `ReadScalarValue`, which reports a mapping or sequence value as an `Error`-severity issue at the
@@ -45,15 +51,17 @@ missing that field. If any errors were collected, `Config` is returned as `null`
 #### Error Handling
 
 `ReadAsync` never throws. All `YamlException` parse errors are caught and converted to
-`ConfigurationIssue` records with `Severity = Error`. Node-walk failures — including invalid
+`ConfigurationIssue` records with `Severity = Error`. A text nested beyond the fixed limit or whose
+aliases expand beyond the fixed limit is reported the same way, as is a repeated key or an alias of
+an unknown anchor. Node-walk failures — including invalid
 node types for structural blocks and scalar fields, and unsupported configuration keys — also
 produce `Error`-severity issues. When any
 error-severity issue is present, `Config` is `null` in the returned result.
 
 #### Dependencies
 
-- **YamlDotNet** — provides `YamlStream`, `YamlDocument`, `YamlMappingNode`,
-  `YamlSequenceNode`, `YamlScalarNode`, and `YamlException` used for YAML parsing.
+- **SharpYaml** — provides `YamlSerializer`, `YamlElement`, `YamlMapping`, `YamlSequence`,
+  `YamlValue`, the parsing events, and `YamlException` used for YAML parsing.
 - **BuildMarkConfig** — produced and returned when parsing succeeds.
 - **ConfigurationLoadResult** — always returned as the result of `ReadAsync`.
 - **ConfigurationIssue** — created for each parse error or validation warning.

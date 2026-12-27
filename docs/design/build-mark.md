@@ -149,8 +149,8 @@ flowchart TD
 BuildMark ships the following runtime OTS items, the `part` usages of `BuildMarkSystem` from
 `docs/sysml2/model/ots.sysml`:
 
-- **YamlDotNet**: used by `BuildMarkConfigReader` to parse `.buildmark.yaml` configuration files via
-  the `YamlStream` representation model — see *YamlDotNet Integration Design*
+- **SharpYaml**: used by `BuildMarkConfigReader` to parse `.buildmark.yaml` configuration files into
+  a bounded node tree — see *SharpYaml Integration Design*
 - **GraphQL.Client**: used by `GitHubGraphQLClient` to send GitHub GraphQL queries and deserialize
   their responses — see *GraphQL.Client Integration Design*
 - **DemaConsulting.HelpCards**: used by `HelpCommand` to load, validate, and serve the built-in
@@ -242,8 +242,8 @@ memory-boundary segregation is required.
 ### Configuration File
 
 `BuildMarkConfigReader.ReadAsync(path)` looks for a `.buildmark.yaml` file at the supplied
-path (normally the repository root). The file is parsed using the YamlDotNet library's
-representation model (`YamlStream`), then the resulting node tree is walked to build the
+path (normally the repository root). The file is parsed using the SharpYaml library's
+node tree (`YamlElement`), then the resulting node tree is walked to build the
 configuration objects. The method always returns a `ConfigurationLoadResult`:
 
 - If the file is absent, `Config` is `null` and `Issues` is empty; the tool proceeds with

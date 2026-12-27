@@ -28,7 +28,7 @@ using DemaConsulting.BuildMark.SelfTest;
 using DemaConsulting.BuildMark.Utilities;
 using DemaConsulting.BuildMark.Version;
 using GraphQL.Client.Http;
-using YamlDotNet.Core;
+using SharpYaml;
 
 namespace DemaConsulting.BuildMark;
 

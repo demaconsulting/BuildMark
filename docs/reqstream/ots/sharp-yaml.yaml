@@ -1,0 +1,82 @@
+---
+# SharpYaml OTS Software Requirements
+#
+# Requirements for the SharpYaml functionality BuildMark relies on to read .buildmark.yaml: the node tree and parsing
+# events with their positions, and the nesting and alias limits that make an untrusted file safe to read. SharpYaml is
+# a runtime dependency with an exact version pin; its evidence is the Configuration test suite that exercises it (see
+# the SharpYaml verification document).
+
+sections:
+  - title: OTS Software Requirements
+    sections:
+      - title: SharpYaml Requirements
+        requirements:
+          - id: BuildMark-OTS-SharpYaml-Parse
+            title: >-
+              SharpYaml shall parse YAML text into a node tree of mappings, sequences, and scalars that exposes the
+              text of each scalar, resolving anchors and aliases and keeping key and value pairs in document order.
+            justification: |
+              BuildMarkConfigReader loads the optional .buildmark.yaml file with the SharpYaml node tree
+              (YamlElement, YamlMapping, YamlSequence, and YamlValue) and walks it by hand to build the
+              configuration. Correct parsing of nested mappings, block and flow sequences, anchors and aliases,
+              and scalar values is required for every configuration setting to reach BuildMark, and a value such
+              as 123 or ~ must stay the text that the author wrote.
+            tags: [ots]
+            tests:
+              - BuildMarkConfigReader_ReadAsync_ValidFile_ReturnsParsedConfiguration
+              - Configuration_ReadAsync_ValidFile_ReturnsConfiguration
+              - BuildMarkConfigReader_ReadAsync_AnchorsAndAliases_AreResolved
+              - BuildMarkConfigReader_ReadAsync_ScalarValues_KeepWrittenText
+              - BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded
+
+          - id: BuildMark-OTS-SharpYaml-SyntaxErrors
+            title: >-
+              SharpYaml shall reject malformed YAML text, in any document of the text, with an exception that
+              carries a reason and the position of the error.
+            justification: |
+              BuildMarkConfigReader catches YamlException and converts it into an error ConfigurationIssue at the
+              line of YamlException.Start. SharpYaml must detect invalid YAML rather than return a partial
+              document, and must report where the error is so that users can correct the file.
+            tags: [ots]
+            tests:
+              - BuildMarkConfigReader_ReadAsync_MalformedFile_ReturnsErrorIssue
+              - BuildMarkConfigReader_ReadAsync_SyntaxError_ReportsErrorLine
+              - BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsError
+              - BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsError
+              - BuildMarkConfigReader_ReadAsync_SecondDocument_IsIgnored
+
+          - id: BuildMark-OTS-SharpYaml-NodeLocation
+            title: >-
+              SharpYaml shall report the start position of every node and of every event of the text, so that a line
+              can be given for each node and for a repeated key or an unknown alias.
+            justification: |
+              BuildMarkConfigReader reports configuration validation errors, such as unsupported keys and wrong
+              node types for the structural blocks, at the line where the node starts. The parsing events of the
+              text give the position of a repeated key and of an alias of an unknown anchor, which the reader
+              checks itself because the node tree accepts a repeated key and does not report an alias as an event
+              of a node. Accurate positions are required for these issues to point users at the offending line.
+            tags: [ots]
+            tests:
+              - Configuration_Issues_ValidationError_ReportsAccurateLine
+              - BuildMarkConfigReader_ReadAsync_NonScalarConnectorType_ReturnsErrorIssueAtValueLine
+              - BuildMarkConfigReader_ReadAsync_DuplicateKey_ReportsLineOfSecond
+              - BuildMarkConfigReader_ReadAsync_DuplicateKeyThroughAlias_ReportsError
+              - BuildMarkConfigReader_ReadAsync_DuplicateCollectionKey_ReportsError
+              - BuildMarkConfigReader_ReadAsync_DistinctCollectionKeys_AreNotDuplicates
+              - BuildMarkConfigReader_ReadAsync_DuplicateKeyInsideCollectionKey_ReportsError
+              - BuildMarkConfigReader_ReadAsync_UnknownAlias_ReportsError
+
+          - id: BuildMark-OTS-SharpYaml-Limits
+            title: >-
+              SharpYaml shall refuse, with a failure that carries a reason and a position and without exhausting the
+              stack or memory, a text nested beyond the configured depth limit and a document whose aliases expand
+              to more nodes than the configured limit.
+            justification: |
+              A file nested a hundred thousand levels deep overflows the stack of the process, which ends it and
+              cannot be caught, and an alias bomb of a few hundred bytes expands to millions of nodes. The reader
+              loads a file that it does not control, so both must be refused by the library as an ordinary error.
+              The limits are passed explicitly, never taken from the defaults of the library.
+            tags: [ots]
+            tests:
+              - BuildMarkConfigReader_ReadAsync_NestingBeyondLimit_ReportsError
+              - BuildMarkConfigReader_ReadAsync_AliasExpansionBeyondLimit_ReportsError

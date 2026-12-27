@@ -24,7 +24,7 @@ Local items:
 Runtime OTS items, linked into the tool and shipped with it (integration and usage design; see
 *OTS Integration Design*):
 
-- **YamlDotNet** — YAML parsing library used by the Configuration subsystem.
+- **SharpYaml** — YAML parsing library used by the Configuration subsystem.
 - **GraphQL.Client** — GraphQL client library used by the GitHub subsystem.
 - **DemaConsulting.HelpCards** — help card library used by the Cli subsystem.
 - **DemaConsulting.TestResults** — test-result serialization library used by the SelfTest subsystem.

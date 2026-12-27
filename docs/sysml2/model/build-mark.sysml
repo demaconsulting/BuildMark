@@ -34,7 +34,7 @@ package BuildMark {
         part version : VersionSubsystem;
         part configuration : ConfigurationSubsystem;
         part repoConnectors : RepoConnectorsSubsystem;
-        part yamlDotNet : YamlDotNet;
+        part sharpYaml : SharpYaml;
         part graphQLClient : GraphQLClient;
         part helpCards : HelpCards;
         part testResults : TestResults;

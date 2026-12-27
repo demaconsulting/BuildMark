@@ -39,7 +39,7 @@ sections:
               - BuildMark-ConfigLoadResult-ReportTo
               - BuildMark-ConfigurationIssue-Record
               - BuildMark-ConfigReader-NonScalarValues
-              - BuildMark-OTS-YamlDotNet-NodeLocation
+              - BuildMark-OTS-SharpYaml-NodeLocation
 
           - id: BuildMark-Configuration-ConnectorConfig
             title: The Configuration subsystem shall deserialize the connector envelope and connector-specific settings.

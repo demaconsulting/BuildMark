@@ -218,7 +218,7 @@ public class ProgramTests
             new FormatException("message"),
             new InvalidDataException("message"),
             new System.Text.Json.JsonException("message"),
-            new YamlDotNet.Core.YamlException("message"),
+            new SharpYaml.YamlException("message"),
             new HttpRequestException("message"),
             new GraphQL.Client.Http.GraphQLHttpRequestException(System.Net.HttpStatusCode.BadGateway, null!, "message")
         ];

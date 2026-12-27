@@ -69,8 +69,8 @@ parts:
       - ots.md
       - ots/graphql-client.md
       - ots/help-cards.md
+      - ots/sharp-yaml.md
       - ots/test-results.md
-      - ots/yaml-dot-net.md
       - ots/tools/canvasnet.md
       - ots/tools/fileassert.md
       - ots/tools/lintmark.md
