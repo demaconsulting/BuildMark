@@ -217,9 +217,9 @@ public static partial class BuildMarkConfigReader
         private readonly Stack<MappingKeys?> _open = new();
 
         /// <summary>
-        ///     The collection that is being read as a mapping key, or null when no such key is open.
+        ///     The collections that are being read as mapping keys, innermost first; empty when no such key is open.
         /// </summary>
-        private CollectionKey? _collectionKey;
+        private readonly Stack<CollectionKey> _collectionKeys = new();
 
         /// <summary>
         ///     Checks the next parsing event.
@@ -274,15 +274,16 @@ public static partial class BuildMarkConfigReader
             // A node inside a mapping is alternately a key and a value
             var keys = _open.Count > 0 ? _open.Peek() : null;
             var isKey = keys is not null && keys.NextIsKey();
-            var inCollectionKey = _collectionKey is not null;
+
+            // A node inside a collection that is a key belongs to that key, and to the keys that hold it
+            foreach (var collectionKey in _collectionKeys)
+            {
+                collectionKey.Append(current, aliased.Text);
+            }
 
             if (isKey)
             {
                 CheckKey(keys!, current, aliased);
-            }
-            else if (inCollectionKey)
-            {
-                _collectionKey!.Append(current, aliased.Text);
             }
 
             // An anchor stands for the text of a scalar, and for no text when it is on a collection
@@ -310,18 +311,13 @@ public static partial class BuildMarkConfigReader
         /// <param name="aliased">What the key stands for when it is an alias.</param>
         private void CheckKey(MappingKeys keys, ParsingEvent current, (string? Text, Mark Start) aliased)
         {
-            // A key that is a collection is compared when it ends, by what it holds
-            if (_collectionKey is not null)
-            {
-                // A collection inside a collection key belongs to that key
-                _collectionKey.Append(current, aliased.Text);
-                return;
-            }
-
+            // A key that is a collection is compared when it ends, by what it holds; the keys of a mapping inside
+            // it are checked on their own, like the keys of any mapping
             if (current is MappingStart or SequenceStart)
             {
-                _collectionKey = new CollectionKey(keys, current.Start);
-                _collectionKey.Append(current, null);
+                var collectionKey = new CollectionKey(keys, current.Start);
+                collectionKey.Append(current, null);
+                _collectionKeys.Push(collectionKey);
                 return;
             }
 
@@ -335,18 +331,30 @@ public static partial class BuildMarkConfigReader
         }
 
         /// <summary>
-        ///     Takes the end of a collection into the collection that is a key, and checks the key when it is whole.
+        ///     Takes the end of a collection into the collections that are keys, and checks the innermost key when it
+        ///     is whole.
         /// </summary>
         /// <param name="end">The closing character of the collection.</param>
         private void EndCollection(char end)
         {
-            if (_collectionKey is not { } key || !key.End(end))
+            if (_collectionKeys.Count == 0)
+            {
+                return;
+            }
+
+            // Only the innermost key can be whole: each key that holds it has at least one more collection open
+            foreach (var collectionKey in _collectionKeys)
+            {
+                collectionKey.End(end);
+            }
+
+            if (!_collectionKeys.Peek().IsWhole)
             {
                 return;
             }
 
             // The key is whole: it must not repeat an earlier collection key of its mapping
-            _collectionKey = null;
+            var key = _collectionKeys.Pop();
             if (!key.Keys.AddCollection(key.Text))
             {
                 throw new YamlException(key.Start, key.Start, $"Duplicate key {key.Text}");
@@ -445,7 +453,16 @@ public static partial class BuildMarkConfigReader
         /// <summary>
         ///     Gets the text that describes what the key holds.
         /// </summary>
+        /// <remarks>
+        ///     Every scalar is quoted, with the quote and the backslash escaped, so two keys that hold different
+        ///     nodes never have the same text.
+        /// </remarks>
         public string Text => _text.ToString();
+
+        /// <summary>
+        ///     Gets a value indicating whether every collection of the key has been closed.
+        /// </summary>
+        public bool IsWhole => _depth == 0;
 
         /// <summary>
         ///     Takes a node of the key into its description.
@@ -467,11 +484,16 @@ public static partial class BuildMarkConfigReader
                     break;
 
                 case Scalar scalar:
-                    _text.Append(scalar.Value).Append(';');
+                    AppendQuoted(scalar.Value);
+                    break;
+
+                case AnchorAlias when aliasedText is not null:
+                    AppendQuoted(aliasedText);
                     break;
 
                 case AnchorAlias alias:
-                    _text.Append(aliasedText ?? "*" + alias.Value).Append(';');
+                    _text.Append('*');
+                    AppendQuoted(alias.Value);
                     break;
             }
         }
@@ -480,11 +502,21 @@ public static partial class BuildMarkConfigReader
         ///     Takes the end of a collection of the key into its description.
         /// </summary>
         /// <param name="end">The closing character of the collection.</param>
-        /// <returns><see langword="true" /> when the key is whole; <see langword="false" /> when it is still open.</returns>
-        public bool End(char end)
+        public void End(char end)
         {
             _text.Append(end);
-            return --_depth == 0;
+            _depth--;
+        }
+
+        /// <summary>
+        ///     Takes a text into the description as a quoted string.
+        /// </summary>
+        /// <param name="value">The text.</param>
+        private void AppendQuoted(string value)
+        {
+            _text.Append('"')
+                .Append(value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal))
+                .Append('"');
         }
     }
 }

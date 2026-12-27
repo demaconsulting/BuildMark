@@ -27,8 +27,8 @@ Every value must reach the parsed configuration with no issues. This scenario is
 `BuildMarkConfigReader_ReadAsync_ValidFile_ReturnsParsedConfiguration` and
 `Configuration_ReadAsync_ValidFile_ReturnsConfiguration` (requirement `BuildMark-OTS-SharpYaml-Parse`).
 
-**SharpYaml resolves anchors and aliases**: A scalar and a mapping are each anchored and one is reused
-through an alias, and the aliased value reaches the configuration, confirming that SharpYaml resolves
+**SharpYaml resolves anchors and aliases**: A scalar and a mapping are each anchored and reused
+through an alias, and the aliased values reach the configuration, confirming that SharpYaml resolves
 aliases and keeps pairs in document order. This scenario is tested by
 `BuildMarkConfigReader_ReadAsync_AnchorsAndAliases_AreResolved` (requirement
 `BuildMark-OTS-SharpYaml-Parse`).
@@ -72,10 +72,13 @@ and `BuildMarkConfigReader_ReadAsync_NonScalarConnectorType_ReturnsErrorIssueAtV
 
 **SharpYaml positions a repeated key**: A key given twice is refused at the line of the second
 occurrence, whether the repeat is plain, quoted, in a flow mapping, written through an alias (reported at
-the line of the anchor it copies), or a sequence. These scenarios are tested by
+the line of the anchor it copies), a sequence, or inside a mapping that is itself a key. Collection keys
+that differ only in the punctuation inside their scalars are not repeats. These scenarios are tested by
 `BuildMarkConfigReader_ReadAsync_DuplicateKey_ReportsLineOfSecond`,
-`BuildMarkConfigReader_ReadAsync_DuplicateKeyThroughAlias_ReportsError`, and
-`BuildMarkConfigReader_ReadAsync_DuplicateCollectionKey_ReportsError` (requirement
+`BuildMarkConfigReader_ReadAsync_DuplicateKeyThroughAlias_ReportsError`,
+`BuildMarkConfigReader_ReadAsync_DuplicateCollectionKey_ReportsError`,
+`BuildMarkConfigReader_ReadAsync_DistinctCollectionKeys_AreNotDuplicates`, and
+`BuildMarkConfigReader_ReadAsync_DuplicateKeyInsideCollectionKey_ReportsError` (requirement
 `BuildMark-OTS-SharpYaml-NodeLocation`).
 
 **SharpYaml positions an unknown alias**: An alias with no matching anchor fails at the line of the

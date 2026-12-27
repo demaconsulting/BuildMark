@@ -841,6 +841,37 @@ public class ConfigurationTests
     }
 
     /// <summary>
+    ///     Test that collection keys that differ only in punctuation inside their scalars are not repeats.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_DistinctCollectionKeys_AreNotDuplicates()
+    {
+        // Act: [a, ""] and ["a;"] are different keys
+        var result = await ReadYamlAsync("? [a, '']\n: 1\n? ['a;']\n: 2\n? ['a\", ']\n: 3\n? [a, '\"']\n: 4\n");
+
+        // Assert: the only issues are the unsupported keys, not a repeated key
+        Assert.Null(result.Config);
+        Assert.DoesNotContain(result.Issues, i => i.Description.StartsWith("Duplicate key", StringComparison.Ordinal));
+        Assert.Equal(4, result.Issues.Count);
+    }
+
+    /// <summary>
+    ///     Test that a key repeated inside a mapping that is itself a key is reported.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_DuplicateKeyInsideCollectionKey_ReportsError()
+    {
+        // Act
+        var result = await ReadYamlAsync("? {a: 1,\n   a: 2}\n: value\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(2, issue.Line);
+        Assert.Equal("Duplicate key a", issue.Description);
+    }
+
+    /// <summary>
     ///     Test that an alias of an anchor that was never defined is reported.
     /// </summary>
     [Fact]
@@ -909,15 +940,19 @@ public class ConfigurationTests
     [Fact]
     public async Task BuildMarkConfigReader_ReadAsync_AnchorsAndAliases_AreResolved()
     {
-        // Act
+        // Act: the scalar `t` is reused through an alias, and so is the `match` mapping of the first rule
         var result = await ReadYamlAsync(
-            "connector:\n  type: &t github\n  github: &g\n    owner: o\n    repo: r\nreport:\n  file: *t\n");
+            "connector:\n  type: &t github\n  github:\n    owner: o\n    repo: r\nreport:\n  file: *t\n" +
+            "rules:\n  - match: &m\n      label: [x]\n    route: a\n  - match: *m\n    route: b\n");
 
         // Assert
         Assert.NotNull(result.Config);
         Assert.Equal("github", result.Config.Connector?.Type);
         Assert.Equal("github", result.Config.Report?.File);
         Assert.Equal("o", result.Config.Connector?.GitHub?.Owner);
+        Assert.Equal(2, result.Config.Rules.Count);
+        Assert.Equal("x", result.Config.Rules[1].Match?.Label[0]);
+        Assert.Equal("b", result.Config.Rules[1].Route);
     }
 
     /// <summary>

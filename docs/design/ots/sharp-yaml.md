@@ -53,7 +53,8 @@ SharpYaml type appears in any public signature, so callers see only BuildMark co
    document fails the load, an alias must name an anchor defined earlier in its own document, and a
    repeated key in any mapping is refused with the position of the second occurrence (keys are
    compared by their text, plain or quoted, an alias of a scalar key included, and a sequence or
-   mapping key by what it holds; an alias is not a `NodeEvent` in SharpYaml, so it is checked
+   mapping key by what it holds, written unambiguously; the keys of a mapping inside such a key are
+   checked on their own; an alias is not a `NodeEvent` in SharpYaml, so it is checked
    explicitly). Only the first document is used.
 4. A `YamlException` is converted to an error `ConfigurationIssue` using the line of its `Start` and
    its `Reason` for the text. The `Reason` is used rather than the message because the message

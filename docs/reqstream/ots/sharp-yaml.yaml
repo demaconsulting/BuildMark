@@ -62,6 +62,8 @@ sections:
               - BuildMarkConfigReader_ReadAsync_DuplicateKey_ReportsLineOfSecond
               - BuildMarkConfigReader_ReadAsync_DuplicateKeyThroughAlias_ReportsError
               - BuildMarkConfigReader_ReadAsync_DuplicateCollectionKey_ReportsError
+              - BuildMarkConfigReader_ReadAsync_DistinctCollectionKeys_AreNotDuplicates
+              - BuildMarkConfigReader_ReadAsync_DuplicateKeyInsideCollectionKey_ReportsError
               - BuildMarkConfigReader_ReadAsync_UnknownAlias_ReportsError
 
           - id: BuildMark-OTS-SharpYaml-Limits

@@ -716,7 +716,7 @@ public static partial class BuildMarkConfigReader
         List<ConfigurationIssue> issues)
     {
         // Accept either a scalar value or a sequence of scalars.
-        var nodes = node is YamlSequence sequence ? sequence : (IEnumerable<YamlElement>)[node];
+        IEnumerable<YamlElement> nodes = node is YamlSequence sequence ? sequence : [node];
         return nodes
             .Select(item => ReadScalarValue(filePath, item, fieldName, issues))
             .Where(value => !string.IsNullOrWhiteSpace(value))
