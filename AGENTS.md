@@ -5,7 +5,7 @@
 - **project-tagline**: Build notes generator for GitHub and Azure DevOps
 - **description**: Tool for generating Markdown build notes from repositories
 - **languages**: C#
-- **technologies**: DotNet, YamlDotNet, xUnit, GraphQL, PrintMark, SbomMark
+- **technologies**: DotNet, SharpYaml, xUnit, GraphQL, PrintMark, SbomMark
 - **packages**: `DemaConsulting.BuildMark` → `buildmark`
 - **dotnet**: `net10.0;net11.0`, .NET 10 or later (`RollForward` `LatestMajor`)
 - **tests**: `xUnit v3`, `Microsoft.Testing.Platform`, `{Unit}Tests.cs`, `ProgramTests.cs`, `IntegrationTests.cs`

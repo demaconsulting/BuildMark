@@ -386,6 +386,7 @@ reviews:
       - "docs/design/build-mark/configuration/build-mark-config-reader.md"
       - "docs/verification/build-mark/configuration/build-mark-config-reader.md"
       - "src/**/Configuration/BuildMarkConfigReader.cs"
+      - "src/**/Configuration/BuildMarkConfigReader.Yaml.cs"
       - "test/**/Configuration/ConfigurationTests.cs"
 
   - id: BuildMark-Configuration-ConfigurationIssue
@@ -733,12 +734,12 @@ reviews:
       - "test/**/RepoConnectors/AzureDevOps/MockableAzureDevOpsRepoConnector.cs"
 
   # Runtime OTS Items
-  - id: OTS-YamlDotNet
-    title: Review that YamlDotNet Provides Required Functionality
+  - id: OTS-SharpYaml
+    title: Review that SharpYaml Provides Required Functionality
     paths:
-      - "docs/reqstream/ots/yaml-dot-net.yaml"
-      - "docs/design/ots/yaml-dot-net.md"
-      - "docs/verification/ots/yaml-dot-net.md"
+      - "docs/reqstream/ots/sharp-yaml.yaml"
+      - "docs/design/ots/sharp-yaml.md"
+      - "docs/verification/ots/sharp-yaml.md"
 
   - id: OTS-GraphQLClient
     title: Review that GraphQL.Client Provides Required Functionality

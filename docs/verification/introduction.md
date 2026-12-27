@@ -39,7 +39,7 @@ Runtime OTS items verified in this document:
 - **DemaConsulting.HelpCards** — help card library.
 - **DemaConsulting.TestResults** — test-result serialization library.
 - **GraphQL.Client** — GraphQL client library.
-- **YamlDotNet** — YAML parsing library.
+- **SharpYaml** — YAML parsing library.
 
 OTS tools verified in this document:
 

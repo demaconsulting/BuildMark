@@ -9,10 +9,10 @@ item's role.
 
 OTS items fall into two categories:
 
-- **Runtime OTS items** are linked into the tool and ship in its package: YamlDotNet,
+- **Runtime OTS items** are linked into the tool and ship in its package: SharpYaml,
   GraphQL.Client, DemaConsulting.HelpCards, and DemaConsulting.TestResults. They are the `part`
   usages of `BuildMarkSystem` from `docs/sysml2/model/ots.sysml`, and each is used by one unit:
-  YamlDotNet by the `BuildMarkConfigReader` unit of the Configuration subsystem, GraphQL.Client by
+  SharpYaml by the `BuildMarkConfigReader` unit of the Configuration subsystem, GraphQL.Client by
   the `GitHubGraphQLClient` unit of the GitHub subsystem, DemaConsulting.HelpCards by the
   `HelpCommand` unit of the Cli subsystem, and DemaConsulting.TestResults by the `Validation` unit
   of the SelfTest subsystem. No library's types appear in any public signature, so an upgrade or
@@ -53,7 +53,7 @@ self-validation. It is the product itself, not an OTS item, so it is neither pin
 | DemaConsulting.HelpCards | Runtime | Serves the built-in `help` command from embedded help cards |
 | DemaConsulting.TestResults | Runtime | Writes the self-validation results as TRX or JUnit XML |
 | GraphQL.Client | Runtime | Queries the GitHub GraphQL API for repository data |
-| YamlDotNet | Runtime | Parses the optional `.buildmark.yaml` configuration file |
+| SharpYaml | Runtime | Parses the optional `.buildmark.yaml` configuration file |
 | CanvasNet | Tool | Draws the README hero image and checks that the committed image is current |
 | FileAssert | Tool | Validates the generated PDF and SVG documents |
 | LintMark | Tool | Checks the formatting of the Markdown files |
@@ -99,9 +99,9 @@ published SBOM.
 
 ## General Integration Approach
 
-- **NuGet libraries** (YamlDotNet, GraphQL.Client, DemaConsulting.HelpCards,
+- **NuGet libraries** (SharpYaml, GraphQL.Client, DemaConsulting.HelpCards,
   DemaConsulting.TestResults) — restored with the main project and called through their public APIs
-  from one unit each: `BuildMarkConfigReader` converts every YamlDotNet result and exception into
+  from one unit each: `BuildMarkConfigReader` converts every SharpYaml result and exception into
   BuildMark configuration types, `GitHubGraphQLClient` converts every GraphQL.Client response and
   exception into lists of BuildMark values, `HelpCommand` answers the `help` command and returns its
   exit code, and `Validation` serializes its self-test results.
@@ -113,8 +113,8 @@ published SBOM.
 
 ## Qualification Strategy
 
-- **Integration tests**: YamlDotNet is qualified by the Configuration tests that load real YAML
-  files through `BuildMarkConfigReader` (see *YamlDotNet Verification*), and GraphQL.Client by
+- **Integration tests**: SharpYaml is qualified by the Configuration tests that load real YAML
+  files through `BuildMarkConfigReader` (see *SharpYaml Verification*), and GraphQL.Client by
   the `GitHubGraphQLClient` tests that query a mocked GitHub endpoint and by OTS tests that drive
   `GraphQLHttpClient` directly against it (see *GraphQL.Client Verification*).
   DemaConsulting.HelpCards is qualified by the `HelpCommand` unit tests and by the integration

@@ -3,13 +3,13 @@ package OtsDependencies {
 
     doc /* Off-the-shelf (OTS) runtime dependencies linked into and shipped with BuildMark. */
 
-    part def YamlDotNet {
-        doc /* OTS: YAML parsing library used to read/write .buildmark.yaml configuration. */
+    part def SharpYaml {
+        doc /* OTS: YAML parsing library used to read .buildmark.yaml configuration. */
 
         metadata info : SoftwareInfo {
-            designFiles = ("docs/design/ots/yaml-dot-net.md");
-            verificationFiles = ("docs/verification/ots/yaml-dot-net.md");
-            requirementFiles = ("docs/reqstream/ots/yaml-dot-net.yaml");
+            designFiles = ("docs/design/ots/sharp-yaml.md");
+            verificationFiles = ("docs/verification/ots/sharp-yaml.md");
+            requirementFiles = ("docs/reqstream/ots/sharp-yaml.yaml");
         }
     }
 

@@ -771,4 +771,257 @@ public class ConfigurationTests
         Assert.Equal(5, issue.Line);
         Assert.Contains("Match label must be a scalar value", issue.Description);
     }
+
+    /// <summary>
+    ///     Reads a configuration text through <see cref="BuildMarkConfigReader" />.
+    /// </summary>
+    /// <param name="yaml">The text of the configuration file.</param>
+    /// <returns>The load result.</returns>
+    private static async Task<ConfigurationLoadResult> ReadYamlAsync(string yaml)
+    {
+        using var tempDir = new TemporaryDirectory();
+        var filePath = tempDir.GetFilePath(".buildmark.yaml");
+        await File.WriteAllTextAsync(filePath, yaml, TestContext.Current.CancellationToken);
+        return await BuildMarkConfigReader.ReadAsync(tempDir.DirectoryPath);
+    }
+
+    /// <summary>
+    ///     Test that a key repeated in a mapping is reported at the line of the second occurrence.
+    /// </summary>
+    /// <param name="yaml">The configuration text.</param>
+    /// <param name="line">The expected one-based line.</param>
+    [Theory]
+    [InlineData("report:\n  depth: 2\n  depth: 3\n", 3)]
+    [InlineData("report:\n  file: a\n  'file': b\n", 3)]
+    [InlineData("report: {file: a, file: b}\n", 1)]
+    [InlineData("a: 1\na: 2\n", 2)]
+    public async Task BuildMarkConfigReader_ReadAsync_DuplicateKey_ReportsLineOfSecond(string yaml, int line)
+    {
+        // Act
+        var result = await ReadYamlAsync(yaml);
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.Equal(line, issue.Line);
+        Assert.StartsWith("Duplicate key", issue.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that a key repeated through an alias is reported, at the line of the anchor it copies.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_DuplicateKeyThroughAlias_ReportsError()
+    {
+        // Act: the alias on line 3 stands for the key anchored on line 2
+        var result = await ReadYamlAsync("report:\n  &k file: a\n  *k : b\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(2, issue.Line);
+        Assert.Equal("Duplicate key file", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a key that is a sequence and is repeated is reported.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_DuplicateCollectionKey_ReportsError()
+    {
+        // Act
+        var result = await ReadYamlAsync("? [a]\n: 1\n? [a]\n: 2\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(3, issue.Line);
+        Assert.StartsWith("Duplicate key", issue.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that an alias of an anchor that was never defined is reported.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_UnknownAlias_ReportsError()
+    {
+        // Act
+        var result = await ReadYamlAsync("report:\n  file: a\n  depth: *missing\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(3, issue.Line);
+        Assert.Equal("The anchor 'missing' does not exists", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that an anchor does not carry from one document to the next.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsError()
+    {
+        // Act
+        var result = await ReadYamlAsync("x: &a 1\n---\ny: *a\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(3, issue.Line);
+        Assert.Contains("'a'", issue.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that only the first document is used.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_SecondDocument_IsIgnored()
+    {
+        // Act
+        var result = await ReadYamlAsync("report:\n  file: first.md\n---\nunknown: second\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Empty(result.Issues);
+        Assert.Equal("first.md", result.Config.Report?.File);
+    }
+
+    /// <summary>
+    ///     Test that a syntax error in a later document fails the load.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsError()
+    {
+        // Act
+        var result = await ReadYamlAsync("report:\n  file: a.md\n---\nb: [\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.True(issue.Line >= 3, $"line {issue.Line}");
+    }
+
+    /// <summary>
+    ///     Test that anchors and aliases are resolved, for scalars and for collections.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_AnchorsAndAliases_AreResolved()
+    {
+        // Act
+        var result = await ReadYamlAsync(
+            "connector:\n  type: &t github\n  github: &g\n    owner: o\n    repo: r\nreport:\n  file: *t\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Equal("github", result.Config.Connector?.Type);
+        Assert.Equal("github", result.Config.Report?.File);
+        Assert.Equal("o", result.Config.Connector?.GitHub?.Owner);
+    }
+
+    /// <summary>
+    ///     Test that a merge key is an ordinary, unsupported key and is not expanded.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded()
+    {
+        // Act
+        var result = await ReadYamlAsync("base: &b\n  file: f.md\nreport:\n  <<: *b\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        Assert.Contains(result.Issues, i => i.Description == "Unsupported report key '<<'." && i.Line == 4);
+    }
+
+    /// <summary>
+    ///     Test that scalar values keep the text that was written.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_ScalarValues_KeepWrittenText()
+    {
+        // Act: a number, a tilde, an empty value, and a block scalar
+        var result = await ReadYamlAsync(
+            "connector:\n  type: 123\n  github:\n    owner: ~\n    repo: |\n      lit\n    base-url:\nreport:\n  depth: 007\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Equal("123", result.Config.Connector?.Type);
+        Assert.Equal("~", result.Config.Connector?.GitHub?.Owner);
+        Assert.Equal("lit\n", result.Config.Connector?.GitHub?.Repo);
+        Assert.Equal(string.Empty, result.Config.Connector?.GitHub?.BaseUrl);
+        Assert.Equal(7, result.Config.Report?.Depth);
+    }
+
+    /// <summary>
+    ///     Test that a document that holds only a marker is not a mapping.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_MarkerOnly_ReportsNonMappingRoot()
+    {
+        // Act
+        var result = await ReadYamlAsync("---\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal("Configuration file must be a YAML mapping.", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a comment-only file holds no document and gives the default configuration.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_CommentOnly_ReturnsDefaultConfiguration()
+    {
+        // Act
+        var result = await ReadYamlAsync("# nothing here\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Empty(result.Issues);
+    }
+
+    /// <summary>
+    ///     Test that a text nested beyond the fixed limit is reported with a position, not by a crash.
+    /// </summary>
+    /// <param name="depth">The number of nested levels.</param>
+    [Theory]
+    [InlineData(70)]
+    [InlineData(100_000)]
+    public async Task BuildMarkConfigReader_ReadAsync_NestingBeyondLimit_ReportsError(int depth)
+    {
+        // Act
+        var result = await ReadYamlAsync("x: " + new string('[', depth) + new string(']', depth) + "\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.Equal(1, issue.Line);
+        Assert.Contains("64", issue.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that a document whose aliases expand beyond the fixed limit is reported.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_AliasExpansionBeyondLimit_ReportsError()
+    {
+        // Arrange: seven levels of aliases that each repeat the level below ten times
+        var lines = new List<string> { "a0: &a0 [x, x, x, x, x, x, x, x, x, x]" };
+        for (var level = 1; level <= 6; level++)
+        {
+            var below = string.Join(", ", Enumerable.Repeat($"*a{level - 1}", 10));
+            lines.Add($"a{level}: &a{level} [{below}]");
+        }
+
+        // Act
+        var result = await ReadYamlAsync(string.Join('\n', lines) + "\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Contains("100000", issue.Description, StringComparison.Ordinal);
+    }
 }
