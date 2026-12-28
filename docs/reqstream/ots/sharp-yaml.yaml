@@ -31,19 +31,25 @@ sections:
 
           - id: BuildMark-OTS-SharpYaml-SyntaxErrors
             title: >-
-              SharpYaml shall reject malformed YAML text, in any document of the text, with an exception that
-              carries a reason and the position of the error.
+              SharpYaml shall reject malformed YAML text with an exception that carries a reason and the position of
+              the error, and shall give the position and resolved tag of the start of each document and node so that
+              the reader can refuse a second document and a tag that is not valid.
             justification: |
               BuildMarkConfigReader catches YamlException and converts it into an error ConfigurationIssue at the
               line of YamlException.Start. SharpYaml must detect invalid YAML rather than return a partial
-              document, and must report where the error is so that users can correct the file.
+              document, and must report where the error is so that users can correct the file. The reader reads
+              strict YAML 1.2 (Core schema): the parsing events let it refuse a second document and a tag outside
+              the Core schema or not matching its value, at the position of the offending event.
             tags: [ots]
             tests:
               - BuildMarkConfigReader_ReadAsync_MalformedFile_ReturnsErrorIssue
               - BuildMarkConfigReader_ReadAsync_SyntaxError_ReportsErrorLine
-              - BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsError
-              - BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsError
-              - BuildMarkConfigReader_ReadAsync_SecondDocument_IsIgnored
+              - BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsSecondDocument
+              - BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsSecondDocument
+              - BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError
+              - BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError
+              - BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError
+              - BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted
 
           - id: BuildMark-OTS-SharpYaml-NodeLocation
             title: >-

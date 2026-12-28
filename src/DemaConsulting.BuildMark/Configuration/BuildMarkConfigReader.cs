@@ -259,8 +259,7 @@ public static partial class BuildMarkConfigReader
         YamlElement node,
         List<ConfigurationIssue> issues)
     {
-        var depthStr = GetScalarValue(node);
-        if (!int.TryParse(depthStr, out var depthValue) || depthValue < 1)
+        if (!TryReadInt(node, out var depthValue) || depthValue < 1)
         {
             AddError(issues, filePath, GetLine(node),
                 "Report depth must be a positive integer.");
@@ -282,8 +281,7 @@ public static partial class BuildMarkConfigReader
         YamlElement node,
         List<ConfigurationIssue> issues)
     {
-        var boolStr = GetScalarValue(node);
-        if (!bool.TryParse(boolStr, out var boolValue))
+        if (!TryReadBool(node, out var boolValue))
         {
             AddError(issues, filePath, GetLine(node),
                 "Report include-known-issues must be 'true' or 'false'.");

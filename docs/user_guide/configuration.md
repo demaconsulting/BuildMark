@@ -298,8 +298,8 @@ override any values set here.
 | Key | Description |
 | :-- | :---------- |
 | `file` | Default output file path for the generated report. |
-| `depth` | Markdown heading depth (default: 1). |
-| `include-known-issues` | Set to `true` to include known issues by default. |
+| `depth` | Markdown heading depth (default: 1). A plain decimal integer of 1 or more. |
+| `include-known-issues` | Set to `true` to include known issues by default. Plain `true` or `false` only. |
 
 Example:
 
@@ -309,6 +309,34 @@ report:
   depth: 2
   include-known-issues: true
 ```
+
+## YAML Syntax
+
+BuildMark reads `.buildmark.yaml` as strict YAML 1.2 (the Core schema) and accepts no relaxed input:
+
+- The file holds one document. A second document (a second `---`) is an error.
+- A key that a mapping repeats is an error.
+- A tag must be one of the Core schema (`!!str`, `!!int`, `!!float`, `!!bool`, `!!null`, `!!seq` and
+  `!!map`) and must match what it tags (`!!int abc` is an error). A tag never converts a value, so
+  `!!int` does not turn text into a number.
+- `depth` and `include-known-issues` are read only as a plain decimal integer and a plain Core
+  boolean (or the same plain value with the matching `!!int` or `!!bool` tag). A quoted value
+  (`"true"`, even with a tag), a padded value, another spelling (`yes`, `on`, `tRuE`) or a different
+  number format (`0x3`, `1_0`) is an error reported at the line of the value.
+- The YAML 1.1 merge key (`<<`) is not supported and is reported as an unsupported key.
+
+### Behavior changes
+
+These inputs, which earlier versions accepted, are now rejected with an error at their line. The rule
+behind each is the YAML 1.2 Core schema:
+
+- A second document in the file (it was checked and then ignored). A configuration is one document.
+- `include-known-issues: "true"`, `tRuE`, or `" true"`. A boolean is one of the six Core spellings,
+  written plain.
+- `depth: "3"` or `depth: " 3"`. An integer is plain decimal digits, with an optional sign.
+- A tag that is not in the Core schema, such as `!foo` or `!!timestamp`. Only the Core tags resolve.
+- A Core tag that does not match its value, such as `!!int abc` or `!!bool yes`. A tag must agree with
+  the form of its value.
 
 ## Built-in Defaults
 
