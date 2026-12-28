@@ -40,7 +40,7 @@ by `BuildMarkConfigReader_ReadAsync_ScalarValues_KeepWrittenText` (requirement
 `BuildMark-OTS-SharpYaml-Parse`).
 
 **SharpYaml treats a merge key as an ordinary key**: A report block whose only entry is `<<: *b` is not
-expanded: the key is reported as an unsupported key at its line. This scenario is tested by
+expanded: the key is reported as an unsupported key at its line, never silently ignored. This scenario is tested by
 `BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded` (requirement `BuildMark-OTS-SharpYaml-Parse`).
 
 **SharpYaml rejects malformed YAML**: A configuration file indented with a tab is loaded. SharpYaml
@@ -55,11 +55,18 @@ on line 3, confirming that the position of the `YamlException` is correct once c
 This scenario is tested by `BuildMarkConfigReader_ReadAsync_SyntaxError_ReportsErrorLine` (requirement
 `BuildMark-OTS-SharpYaml-SyntaxErrors`).
 
-**SharpYaml reads every document**: A syntax error in a second document fails the load, an alias of an
-anchor of an earlier document is refused, and a valid second document is ignored. These scenarios are
-tested by `BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsError`,
-`BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsError`, and
-`BuildMarkConfigReader_ReadAsync_SecondDocument_IsIgnored` (requirement
+**SharpYaml reports a second document and invalid tags**: A second document is an error at the line where
+it starts, whether it holds a valid mapping, a syntax error, an alias of an anchor of the first document,
+or nothing at all. A tag outside the Core schema (`!foo`, `!!timestamp`, `!!binary`, `!`) is an error at
+the tagged node, on a value, a key, or a collection. A Core tag that does not match its value (`!!int abc`,
+`!!bool yes`, `!!null x`, `!!seq` on a scalar) is an error and never converts the value, and Core tags
+that match are accepted and keep the written text. These scenarios are tested by
+`BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError`,
+`BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsSecondDocument`,
+`BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsSecondDocument`,
+`BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError`,
+`BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError`, and
+`BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted` (requirement
 `BuildMark-OTS-SharpYaml-SyntaxErrors`).
 
 **SharpYaml reports node source lines**: A syntactically valid file with an unsupported key on line 3

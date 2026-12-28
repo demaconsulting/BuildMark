@@ -888,10 +888,10 @@ public class ConfigurationTests
     }
 
     /// <summary>
-    ///     Test that an anchor does not carry from one document to the next.
+    ///     Test that an anchor does not carry to a second document: the second document itself is the error.
     /// </summary>
     [Fact]
-    public async Task BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsError()
+    public async Task BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsSecondDocument()
     {
         // Act
         var result = await ReadYamlAsync("x: &a 1\n---\ny: *a\n");
@@ -899,30 +899,39 @@ public class ConfigurationTests
         // Assert
         Assert.Null(result.Config);
         var issue = Assert.Single(result.Issues);
-        Assert.Equal(3, issue.Line);
-        Assert.Contains("'a'", issue.Description, StringComparison.Ordinal);
+        Assert.Equal(2, issue.Line);
+        Assert.Equal("Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
     }
 
     /// <summary>
-    ///     Test that only the first document is used.
+    ///     Test that a second document is an error at the line where it starts, even when an alias would have
+    ///     been valid in it or when it has nothing in it.
     /// </summary>
-    [Fact]
-    public async Task BuildMarkConfigReader_ReadAsync_SecondDocument_IsIgnored()
+    /// <param name="yaml">The configuration text.</param>
+    /// <param name="line">The expected one-based line.</param>
+    [Theory]
+    [InlineData("x: &a 1\n---\ny: *a\n", 2)]
+    [InlineData("report:\n  file: first.md\n---\nunknown: second\n", 3)]
+    [InlineData("report:\n  file: first.md\n---\n", 3)]
+    [InlineData("---\nreport:\n  file: a.md\n...\n---\nreport:\n  file: b.md\n", 5)]
+    public async Task BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError(string yaml, int line)
     {
         // Act
-        var result = await ReadYamlAsync("report:\n  file: first.md\n---\nunknown: second\n");
+        var result = await ReadYamlAsync(yaml);
 
         // Assert
-        Assert.NotNull(result.Config);
-        Assert.Empty(result.Issues);
-        Assert.Equal("first.md", result.Config.Report?.File);
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.Equal(line, issue.Line);
+        Assert.Equal("Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
     }
 
     /// <summary>
-    ///     Test that a syntax error in a later document fails the load.
+    ///     Test that a syntax error in a later document is not what is reported: the second document is.
     /// </summary>
     [Fact]
-    public async Task BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsError()
+    public async Task BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsSecondDocument()
     {
         // Act
         var result = await ReadYamlAsync("report:\n  file: a.md\n---\nb: [\n");
@@ -931,7 +940,195 @@ public class ConfigurationTests
         Assert.Null(result.Config);
         var issue = Assert.Single(result.Issues);
         Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
-        Assert.True(issue.Line >= 3, $"line {issue.Line}");
+        Assert.Equal(3, issue.Line);
+        Assert.Equal("Expected 'StreamEnd', got 'DocumentStart'", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that include-known-issues accepts only the six booleans of the Core schema, written plain, or tagged
+    ///     with a matching <c>!!bool</c>.
+    /// </summary>
+    /// <param name="text">The value as written.</param>
+    /// <param name="expected">The expected boolean.</param>
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("True", true)]
+    [InlineData("TRUE", true)]
+    [InlineData("false", false)]
+    [InlineData("False", false)]
+    [InlineData("FALSE", false)]
+    [InlineData("!!bool true", true)]
+    [InlineData("!!bool FALSE", false)]
+    public async Task BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_CoreBoolean_IsRead(string text, bool expected)
+    {
+        // Act
+        var result = await ReadYamlAsync($"report:\n  include-known-issues: {text}\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Empty(result.Issues);
+        Assert.Equal(expected, result.Config.Report?.IncludeKnownIssues);
+    }
+
+    /// <summary>
+    ///     Test that include-known-issues rejects every other spelling of a boolean, at the line of the value.
+    /// </summary>
+    /// <param name="text">The value as written.</param>
+    [Theory]
+    [InlineData("tRuE")]
+    [InlineData("fAlSe")]
+    [InlineData("yes")]
+    [InlineData("No")]
+    [InlineData("on")]
+    [InlineData("OFF")]
+    [InlineData("y")]
+    [InlineData("1")]
+    [InlineData("\"true\"")]
+    [InlineData("'false'")]
+    [InlineData("\" true\"")]
+    [InlineData("\"true \"")]
+    [InlineData("!!str true")]
+    [InlineData("")]
+    [InlineData("~")]
+    public async Task BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_NotCoreBoolean_ReportsError(string text)
+    {
+        // Act
+        var result = await ReadYamlAsync($"report:\n  include-known-issues: {text}\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(2, issue.Line);
+        Assert.Equal("Report include-known-issues must be 'true' or 'false'.", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that depth accepts only a plain decimal integer, or one tagged <c>!!int</c>.
+    /// </summary>
+    /// <param name="text">The value as written.</param>
+    /// <param name="expected">The expected depth.</param>
+    [Theory]
+    [InlineData("3", 3)]
+    [InlineData("+3", 3)]
+    [InlineData("!!int 4", 4)]
+    public async Task BuildMarkConfigReader_ReadAsync_Depth_CoreInteger_IsRead(string text, int expected)
+    {
+        // Act
+        var result = await ReadYamlAsync($"report:\n  depth: {text}\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Equal(expected, result.Config.Report?.Depth);
+    }
+
+    /// <summary>
+    ///     Test that depth rejects a quoted, padded, tagged-as-text, or non-decimal number.
+    /// </summary>
+    /// <param name="text">The value as written.</param>
+    [Theory]
+    [InlineData("\"3\"")]
+    [InlineData("'3'")]
+    [InlineData("\" 3\"")]
+    [InlineData("!!str 3")]
+    [InlineData("0x3")]
+    [InlineData("0o3")]
+    [InlineData("1_0")]
+    [InlineData("3.0")]
+    [InlineData("0")]
+    [InlineData("99999999999")]
+    public async Task BuildMarkConfigReader_ReadAsync_Depth_NotCoreInteger_ReportsError(string text)
+    {
+        // Act
+        var result = await ReadYamlAsync($"report:\n  depth: {text}\n");
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(2, issue.Line);
+        Assert.Equal("Report depth must be a positive integer.", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a tag outside the Core schema is an error at the position of the tagged node.
+    /// </summary>
+    /// <param name="yaml">The configuration text.</param>
+    /// <param name="line">The expected one-based line.</param>
+    /// <param name="tag">The tag in the message.</param>
+    [Theory]
+    [InlineData("report:\n  file: !foo a.md\n", 2, "!foo")]
+    [InlineData("report:\n  file: !!timestamp 2001-12-14\n", 2, "tag:yaml.org,2002:timestamp")]
+    [InlineData("report:\n  file: !!binary YQ==\n", 2, "tag:yaml.org,2002:binary")]
+    [InlineData("report:\n  file: !!set {a}\n", 2, "tag:yaml.org,2002:set")]
+    [InlineData("report: !local\n  file: a.md\n", 1, "!local")]
+    [InlineData("!foo\nreport:\n  file: a.md\n", 1, "!foo")]
+    [InlineData("report:\n  !foo file: a.md\n", 2, "!foo")]
+    [InlineData("report:\n  file: a.md\n  depth: ! 2\n", 3, "!")]
+    public async Task BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError(string yaml, int line, string tag)
+    {
+        // Act
+        var result = await ReadYamlAsync(yaml);
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.Equal(line, issue.Line);
+        Assert.Equal($"Encountered an unresolved tag '{tag}'", issue.Description);
+    }
+
+    /// <summary>
+    ///     Test that a Core tag that does not match its value is an error, and never converts the value.
+    /// </summary>
+    /// <param name="yaml">The configuration text.</param>
+    /// <param name="line">The expected one-based line.</param>
+    [Theory]
+    [InlineData("report:\n  file: !!int abc\n", 2)]
+    [InlineData("report:\n  file: !!int 1.5\n", 2)]
+    [InlineData("report:\n  file: !!int 1_000\n", 2)]
+    [InlineData("report:\n  file: !!int 0b11\n", 2)]
+    [InlineData("report:\n  file: !!float abc\n", 2)]
+    [InlineData("report:\n  file: !!float 1_0.5\n", 2)]
+    [InlineData("report:\n  include-known-issues: !!bool yes\n", 2)]
+    [InlineData("report:\n  include-known-issues: !!bool tRuE\n", 2)]
+    [InlineData("report:\n  include-known-issues: !!bool \"on\"\n", 2)]
+    [InlineData("report:\n  file: !!null x\n", 2)]
+    [InlineData("report:\n  file: !!seq a\n", 2)]
+    [InlineData("report:\n  file: !!map a\n", 2)]
+    [InlineData("connector: !!str\n  type: a\n", 1)]
+    [InlineData("connector: !!seq\n  type: a\n", 1)]
+    [InlineData("rules: !!map\n  - route: a\n", 1)]
+    public async Task BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError(string yaml, int line)
+    {
+        // Act
+        var result = await ReadYamlAsync(yaml);
+
+        // Assert
+        Assert.Null(result.Config);
+        var issue = Assert.Single(result.Issues);
+        Assert.Equal(ConfigurationIssueSeverity.Error, issue.Severity);
+        Assert.Equal(line, issue.Line);
+        Assert.StartsWith("The tag 'tag:yaml.org,2002:", issue.Description, StringComparison.Ordinal);
+        Assert.Contains("does not match", issue.Description, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    ///     Test that Core tags that match their value are accepted and keep the written text.
+    /// </summary>
+    [Fact]
+    public async Task BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted()
+    {
+        // Act
+        var result = await ReadYamlAsync(
+            "connector: !!map\n  type: !!str 123\n  github: !!map\n    owner: !!str true\n    repo: !!null\n" +
+            "    base-url: !!str\nsections: !!seq\n  - id: !!str a\n    title: !!int 5\nreport:\n  file: !!float 1.5\n");
+
+        // Assert
+        Assert.NotNull(result.Config);
+        Assert.Empty(result.Issues);
+        Assert.Equal("123", result.Config.Connector?.Type);
+        Assert.Equal("true", result.Config.Connector?.GitHub?.Owner);
+        Assert.Equal("5", result.Config.Sections[0].Title);
+        Assert.Equal("1.5", result.Config.Report?.File);
     }
 
     /// <summary>

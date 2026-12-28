@@ -18,7 +18,9 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
+using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using SharpYaml;
 using SharpYaml.Events;
 using SharpYaml.Model;
@@ -43,12 +45,14 @@ namespace DemaConsulting.BuildMark.Configuration;
 ///         file has been decoded before it gets here.
 ///     </para>
 ///     <para>
-///         The deserializer reads only the first document and accepts a repeated key, so the whole text is first
-///         read as parsing events (no tree is built): that finds a syntax error in any document, an alias of an
-///         anchor that its document did not define earlier, and a repeated key in any mapping, which are reported as
-///         <see cref="YamlException" /> with the position of the problem, as the reader has always reported them.
-///         Only the first document is used; later documents are checked but otherwise ignored. The class holds no
-///         state and is thread-safe.
+///         The input is strict YAML 1.2 with the Core schema, and nothing relaxed is accepted. The deserializer
+///         reads only the first document, accepts a repeated key and does not look at tags, so the whole text is
+///         first read as parsing events (no tree is built): that finds a syntax error, a second document (an
+///         error, refused as soon as it starts), an alias of an anchor that was not defined earlier, a repeated key
+///         in any mapping, a tag outside the Core schema, and a Core tag that does not match its value (for example
+///         <c>!!int abc</c>). They are reported as <see cref="YamlException" /> with the position of the problem.
+///         A YAML 1.1 merge key (<c>&lt;&lt;</c>) is an ordinary key, which the reader reports as an unsupported
+///         key. The class holds no state and is thread-safe.
 ///     </para>
 /// </remarks>
 public static partial class BuildMarkConfigReader
@@ -64,21 +68,38 @@ public static partial class BuildMarkConfigReader
     private const int MaxAliasExpansion = 100_000;
 
     /// <summary>
-    ///     Loads the first document of the text.
+    ///     The prefix of the tags of the YAML Core schema (<c>!!str</c> and its siblings), the only tags a
+    ///     configuration may carry.
+    /// </summary>
+    private const string CoreTagPrefix = "tag:yaml.org,2002:";
+
+    /// <summary>
+    ///     The tag of an explicit boolean.
+    /// </summary>
+    private const string BoolTag = CoreTagPrefix + "bool";
+
+    /// <summary>
+    ///     The tag of an explicit integer.
+    /// </summary>
+    private const string IntTag = CoreTagPrefix + "int";
+
+    /// <summary>
+    ///     Loads the document of the text.
     /// </summary>
     /// <remarks>
     ///     A syntax error anywhere in the text takes precedence over the other failures, because the whole text is
-    ///     read before the first document is used. Stateless and thread-safe.
+    ///     read before the document is used. Stateless and thread-safe.
     /// </remarks>
     /// <param name="yaml">The YAML text. Must not be null.</param>
     /// <returns>
-    ///     The root node of the first document, or null for an empty or comment-only text. A document that holds
+    ///     The root node of the document, or null for an empty or comment-only text. A document that holds
     ///     only a marker (<c>---</c>) is an empty scalar.
     /// </returns>
     /// <exception cref="YamlException">
     ///     Thrown when the text is not valid YAML, is nested beyond <see cref="MaxNestingDepth" /> levels, expands
-    ///     aliases beyond <see cref="MaxAliasExpansion" /> nodes, or repeats a key within one mapping; the exception
-    ///     carries the position of the problem.
+    ///     aliases beyond <see cref="MaxAliasExpansion" /> nodes, holds more than one document, repeats a key
+    ///     within one mapping, or carries a tag outside the Core schema or one that does not match its value; the
+    ///     exception carries the position of the problem.
     /// </exception>
     private static YamlElement? LoadDocument(string yaml)
     {
@@ -100,7 +121,7 @@ public static partial class BuildMarkConfigReader
     ///     Reads the whole text as parsing events and checks everything that the tree would not.
     /// </summary>
     /// <remarks>
-    ///     The checks are made document by document in the order of the text, so the first problem found is the one
+    ///     The checks are made in the order of the text, so the first problem found is the one
     ///     reported. See <see cref="EventChecker" /> for what is checked. Stateless and thread-safe.
     /// </remarks>
     /// <param name="yaml">The YAML text. Must not be null.</param>
@@ -159,6 +180,96 @@ public static partial class BuildMarkConfigReader
     private static string TextOf(YamlValue scalar) => scalar.Scalar.Value ?? string.Empty;
 
     /// <summary>
+    ///     Tells whether a text is a boolean of the Core schema: <c>true</c>, <c>True</c>, <c>TRUE</c>,
+    ///     <c>false</c>, <c>False</c> or <c>FALSE</c>.
+    /// </summary>
+    /// <param name="text">The text of the scalar.</param>
+    /// <returns><see langword="true" /> when the text is a Core boolean.</returns>
+    private static bool IsCoreBool(string text) =>
+        text is "true" or "True" or "TRUE" or "false" or "False" or "FALSE";
+
+    /// <summary>
+    ///     Gets the regular expression of an integer of the Core schema (decimal, octal <c>0o</c> or hex <c>0x</c>).
+    /// </summary>
+    /// <returns>The regular expression.</returns>
+    [GeneratedRegex(@"\A([-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreInt();
+
+    /// <summary>
+    ///     Gets the regular expression of a float of the Core schema.
+    /// </summary>
+    /// <returns>The regular expression.</returns>
+    [GeneratedRegex(@"\A([-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?|[-+]?\.(inf|Inf|INF)|\.(nan|NaN|NAN))\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CoreFloat();
+
+    /// <summary>
+    ///     Gets the regular expression of a decimal integer of the Core schema.
+    /// </summary>
+    /// <returns>The regular expression.</returns>
+    [GeneratedRegex(@"\A[-+]?[0-9]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex DecimalInt();
+
+    /// <summary>
+    ///     Reads a scalar as a boolean of the Core schema.
+    /// </summary>
+    /// <remarks>
+    ///     The scalar is a boolean only when it is written plain, with no tag, or when it carries the
+    ///     <c>!!bool</c> tag (the loader has already checked that the tag matches the value). A quoted scalar, a
+    ///     scalar with another tag, a padded text, and every spelling that is not one of the six of the Core schema
+    ///     (<c>yes</c>, <c>on</c>, <c>tRuE</c>) are not booleans. Stateless and thread-safe.
+    /// </remarks>
+    /// <param name="node">The node.</param>
+    /// <param name="value">The boolean, when the node is one.</param>
+    /// <returns><see langword="true" /> when the node is a Core boolean.</returns>
+    private static bool TryReadBool(YamlElement node, out bool value)
+    {
+        value = false;
+        if (node is not YamlValue scalar || !IsCoreTyped(scalar.Scalar, BoolTag) || !IsCoreBool(TextOf(scalar)))
+        {
+            return false;
+        }
+
+        value = TextOf(scalar).StartsWith('t') || TextOf(scalar).StartsWith('T');
+        return true;
+    }
+
+    /// <summary>
+    ///     Reads a scalar as a decimal integer of the Core schema.
+    /// </summary>
+    /// <remarks>
+    ///     The scalar is an integer only when it is written plain, with no tag, or when it carries the
+    ///     <c>!!int</c> tag; a quoted scalar, a padded text and a number that does not fit are not. Stateless and
+    ///     thread-safe.
+    /// </remarks>
+    /// <param name="node">The node.</param>
+    /// <param name="value">The integer, when the node is one.</param>
+    /// <returns><see langword="true" /> when the node is a decimal Core integer that fits.</returns>
+    private static bool TryReadInt(YamlElement node, out int value)
+    {
+        value = 0;
+        if (node is not YamlValue yamlValue || !IsCoreTyped(yamlValue.Scalar, IntTag))
+        {
+            return false;
+        }
+
+        var text = TextOf(yamlValue);
+        return DecimalInt().IsMatch(text)
+               && int.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
+    }
+
+    /// <summary>
+    ///     Tells whether a scalar is written as a typed value of the Core schema: plain with no tag, or carrying the
+    ///     tag of the type.
+    /// </summary>
+    /// <param name="scalar">The scalar event.</param>
+    /// <param name="typeTag">The tag of the type.</param>
+    /// <returns><see langword="true" /> when the scalar may be read as the type.</returns>
+    private static bool IsCoreTyped(Scalar scalar, string typeTag) =>
+        string.IsNullOrEmpty(scalar.Tag)
+            ? scalar.Style == ScalarStyle.Plain
+            : scalar.Tag == typeTag;
+
+    /// <summary>
     ///     Gets the one-based line that a diagnostic reports for a position.
     /// </summary>
     /// <remarks>
@@ -187,12 +298,14 @@ public static partial class BuildMarkConfigReader
         };
 
     /// <summary>
-    ///     Checks the parsing events of one text for an unknown alias and for a repeated key.
+    ///     Checks the parsing events of one text for a second document, an unknown alias, a repeated key and an
+    ///     invalid tag.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         Anchors belong to one document, so an alias is checked against the anchors of its own document only.
-    ///         An alias is not a <see cref="NodeEvent" /> in SharpYaml, so it is checked explicitly, and an alias used
+    ///         A second document is refused as soon as it starts, before its content is read. An alias is checked
+    ///         against the anchors defined earlier. An alias is not a <see cref="NodeEvent" /> in SharpYaml, so it is
+    ///         checked explicitly, and an alias used
     ///         as a mapping key takes part in the repeated-key check as the scalar it stands for. As the reader has
     ///         always done, a repeated alias key is reported at the position of the anchor it copies.
     ///     </para>
@@ -222,16 +335,24 @@ public static partial class BuildMarkConfigReader
         private readonly Stack<CollectionKey> _collectionKeys = new();
 
         /// <summary>
+        ///     The number of documents started so far.
+        /// </summary>
+        private int _documents;
+
+        /// <summary>
         ///     Checks the next parsing event.
         /// </summary>
         /// <param name="current">The event. Must not be null.</param>
         /// <exception cref="YamlException">Thrown when the event is the first problem of the text.</exception>
         public void Check(ParsingEvent current)
         {
-            // A document starts afresh: anchors do not carry from one document to the next
-            if (current is DocumentStart)
+            // Only one document is allowed
+            if (current is DocumentStart start)
             {
-                _anchors.Clear();
+                if (++_documents > 1)
+                {
+                    throw new YamlException(start.Start, start.End, "Expected 'StreamEnd', got 'DocumentStart'");
+                }
             }
             else if (current is MappingEnd)
             {
@@ -264,6 +385,12 @@ public static partial class BuildMarkConfigReader
         /// <param name="current">The event of the node. Must not be null.</param>
         private void CheckNode(ParsingEvent current)
         {
+            // A tag must be one of the Core schema and must match what it tags
+            if (current is NodeEvent { Tag: { Length: > 0 } tag } tagged)
+            {
+                CheckTag(tagged, tag);
+            }
+
             // An alias must name an anchor that the document defined earlier
             var aliased = default((string? Text, Mark Start));
             if (current is AnchorAlias alias && !_anchors.TryGetValue(alias.Value, out aliased))
@@ -327,6 +454,46 @@ public static partial class BuildMarkConfigReader
             {
                 var keyStart = current is AnchorAlias ? aliased.Start : current.Start;
                 throw new YamlException(keyStart, keyStart, $"Duplicate key {keyText}");
+            }
+        }
+
+        /// <summary>
+        ///     Checks the tag of a node: it must be a tag of the Core schema, and it must match the node it tags.
+        /// </summary>
+        /// <remarks>
+        ///     A tag never converts a value: <c>!!int</c>, <c>!!float</c>, <c>!!bool</c> and <c>!!null</c> are
+        ///     accepted only on a scalar that has the form of that type, <c>!!str</c> on any scalar, <c>!!seq</c>
+        ///     on a sequence and <c>!!map</c> on a mapping.
+        /// </remarks>
+        /// <param name="node">The event of the node. Must not be null.</param>
+        /// <param name="tag">The resolved tag of the node.</param>
+        /// <exception cref="YamlException">Thrown when the tag is not valid for the node.</exception>
+        private static void CheckTag(NodeEvent node, string tag)
+        {
+            var name = tag.StartsWith(CoreTagPrefix, StringComparison.Ordinal) ? tag[CoreTagPrefix.Length..] : null;
+            var scalar = node as Scalar;
+            var matches = name switch
+            {
+                "str" => scalar is not null,
+                "null" => scalar is not null && scalar.Value is "" or "~" or "null" or "Null" or "NULL",
+                "bool" => scalar is not null && IsCoreBool(scalar.Value),
+                "int" => scalar is not null && CoreInt().IsMatch(scalar.Value),
+                "float" => scalar is not null && CoreFloat().IsMatch(scalar.Value),
+                "seq" => node is SequenceStart,
+                "map" => node is MappingStart,
+                _ => (bool?)null,
+            };
+
+            // A tag outside the Core schema, or one that does not exist in it
+            if (matches is null)
+            {
+                throw new YamlException(node.Start, node.End, $"Encountered an unresolved tag '{tag}'");
+            }
+
+            if (matches == false)
+            {
+                var found = scalar is not null ? $"the value '{scalar.Value}'" : "a collection";
+                throw new YamlException(node.Start, node.End, $"The tag '{tag}' does not match {found}");
             }
         }
 

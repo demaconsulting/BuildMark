@@ -8,7 +8,7 @@
 file system is used; no mocking is required. Tests cover valid GitHub and Azure DevOps
 configurations, alias key support, token-variable validation, area-path parsing, and all malformed
 input error paths. The YAML library behavior that the reader depends on (anchors and aliases,
-repeated keys, further documents, the nesting and alias limits) is verified by the tests listed in
+repeated keys, a second document, tags, the nesting and alias limits) is verified by the tests listed in
 the SharpYaml OTS verification document, which are also in `ConfigurationTests.cs`.
 
 #### Test Environment
@@ -138,3 +138,55 @@ with a rule whose `match.label` list contains a mapping entry is written and rea
 the entry's line whose description contains `"Match label must be a scalar value"`, confirming that
 list entries are validated rather than dropped. This scenario is tested by
 `BuildMarkConfigReader_ReadAsync_NonScalarMatchLabelItem_ReturnsErrorIssue`.
+
+**BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_CoreBoolean_IsRead**: A `.buildmark.yaml` whose
+`report.include-known-issues` is each of `true`, `True`, `TRUE`, `false`, `False`, `FALSE`, or `true` or
+`FALSE` with a `!!bool` tag is read. The value must reach `ReportConfig.IncludeKnownIssues` with no issues.
+This scenario is tested by `BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_CoreBoolean_IsRead`
+(requirement `BuildMark-ConfigReader-CoreScalars`).
+
+**BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_NotCoreBoolean_ReportsError**: A `.buildmark.yaml`
+whose `report.include-known-issues` is `tRuE`, `yes`, `on`, `1`, a quoted `"true"`, a padded `" true"`, a
+`!!str` text, an empty value, or `~` is read. The result must have a null `Config` and a single error issue
+on the value's line. This scenario is tested by
+`BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_NotCoreBoolean_ReportsError` (requirement
+`BuildMark-ConfigReader-CoreScalars`).
+
+**BuildMarkConfigReader_ReadAsync_Depth_CoreInteger_IsRead**: A `.buildmark.yaml` whose `report.depth` is
+`3`, `+3`, or `!!int 4` is read, and the number reaches `ReportConfig.Depth`. This scenario is tested by
+`BuildMarkConfigReader_ReadAsync_Depth_CoreInteger_IsRead` (requirement
+`BuildMark-ConfigReader-CoreScalars`).
+
+**BuildMarkConfigReader_ReadAsync_Depth_NotCoreInteger_ReportsError**: A `.buildmark.yaml` whose
+`report.depth` is quoted, padded, tagged `!!str`, `0x3`, `0o3`, `1_0`, `3.0`, `0`, or too large is read.
+The result must have a null `Config` and a single error issue on the value's line. This scenario is tested
+by `BuildMarkConfigReader_ReadAsync_Depth_NotCoreInteger_ReportsError` (requirement
+`BuildMark-ConfigReader-CoreScalars`).
+
+**BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError**: A `.buildmark.yaml` with a second document
+(valid, empty, or after a `...` end marker) is read. The result must have a null `Config` and a single error
+issue, `Expected 'StreamEnd', got 'DocumentStart'`, on the line where the second document starts. This
+scenario is tested by `BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError` (requirement
+`BuildMark-ConfigReader-StrictYaml`).
+
+**BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError**: A `.buildmark.yaml` with a tag
+outside the Core schema on a value, a key, or a collection is read. The result must have a null `Config`
+and a single error issue, `Encountered an unresolved tag`, on the line of the tagged node. This scenario is
+tested by `BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError` (requirement
+`BuildMark-ConfigReader-StrictYaml`).
+
+**BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError**: A `.buildmark.yaml` with a Core tag
+that does not match its node (`!!int abc`, `!!bool yes`, `!!seq` on a scalar, and so on) is read. The result
+must have a null `Config` and a single error issue on the line of the tagged node. This scenario is tested
+by `BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError` (requirement
+`BuildMark-ConfigReader-StrictYaml`).
+
+**BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted**: A `.buildmark.yaml` whose nodes carry
+Core tags that match them is read. It must load with no issues and every value must keep the text that was
+written. This scenario is tested by `BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted`
+(requirement `BuildMark-ConfigReader-StrictYaml`).
+
+**BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded**: A `.buildmark.yaml` whose `report` block holds
+`<<: *b` is read. The key must be reported as an unsupported key at its line, never silently ignored. This
+scenario is tested by `BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded` (requirement
+`BuildMark-ConfigReader-StrictYaml`).

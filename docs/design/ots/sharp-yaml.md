@@ -22,8 +22,8 @@ tool.
 - The `Scalar`, `MappingStart`, and `SequenceStart` events of a node to obtain the zero-based start
   `Mark` (line and column) of each node for issue locations
 - `Parser.CreateParser(TextReader, int)` and its events to read the whole text with the same nesting
-  limit, without building a tree, to find a repeated key, an alias of an unknown anchor, and a syntax
-  error in any document
+  limit, without building a tree, to find a second document, a repeated key, an alias of an unknown
+  anchor, a tag that is outside the Core schema or does not match its node, and a syntax error
 - `YamlException` (`Reason` and `Start`) to catch every parse failure, including the ones that the
   reader raises itself, and convert it to an error `ConfigurationIssue`
 
@@ -48,18 +48,23 @@ SharpYaml type appears in any public signature, so callers see only BuildMark co
    100,000 nodes; both are stated explicitly because a fresh `YamlSerializerOptions` means the
    defaults of the library. The nesting limit is the only protection between a hostile file and a
    stack overflow.
-3. `Deserialize` reads the first document and ignores the rest, even a malformed one, and it accepts
-   a repeated key. The reader therefore reads the whole text as events first: a syntax error in any
-   document fails the load, an alias must name an anchor defined earlier in its own document, and a
+3. `Deserialize` reads the first document and ignores the rest, even a malformed one, accepts
+   a repeated key, and does not look at tags. The reader therefore reads the whole text as events
+   first, and the input is strict YAML 1.2 (Core schema): a syntax error fails the load; a second
+   document is refused as soon as it starts (`Expected 'StreamEnd', got 'DocumentStart'`, at the
+   line of its start); an alias must name an anchor defined earlier; a tag must be one of the Core
+   schema and must match its node (`!!int` on a scalar of integer form, `!!bool` on one of the six
+   Core booleans, `!!float`, `!!null`, `!!str` on any scalar, `!!seq` on a sequence and `!!map` on a
+   mapping), so a tag never converts a value; and a
    repeated key in any mapping is refused with the position of the second occurrence (keys are
    compared by their text, plain or quoted, an alias of a scalar key included, and a sequence or
    mapping key by what it holds, written unambiguously; the keys of a mapping inside such a key are
    checked on their own; an alias is not a `NodeEvent` in SharpYaml, so it is checked
-   explicitly). Only the first document is used.
+   explicitly).
 4. A `YamlException` is converted to an error `ConfigurationIssue` using the line of its `Start` and
    its `Reason` for the text. The `Reason` is used rather than the message because the message
-   starts with a position of its own. A syntax error is worded by SharpYaml; the repeated key and
-   unknown alias reasons are worded by the reader.
+   starts with a position of its own. A syntax error is worded by SharpYaml; the second document,
+   tag, repeated key and unknown alias reasons are worded by the reader.
 5. A file with no document (empty or comment-only) produces a default `BuildMarkConfig`. The first
    document's root node must be a `YamlMapping`. Structural nodes are then checked for their
    expected type before they are read: the `connector`, `github`, `azure-devops`, and `report`
@@ -73,7 +78,10 @@ SharpYaml type appears in any public signature, so callers see only BuildMark co
    `work-item-type` list, produces an error `ConfigurationIssue` at the value's line. Fields with
    their own value checks report a wrong node type through those checks: `area-path` (must be a
    scalar), `token-variable` (must be a non-empty string), and the `report` `file`, `depth`, and
-   `include-known-issues` values.
+   `include-known-issues` values. `depth` and `include-known-issues` are read as typed values only
+   when the scalar is written plain with no tag (or carries the matching `!!int` or `!!bool` tag):
+   `depth` must be a decimal integer of 1 or more and `include-known-issues` one of `true`, `True`,
+   `TRUE`, `false`, `False` and `FALSE`; a quoted, padded or otherwise spelled value is an error.
 7. Marks count from zero; the reader converts them to the one-based line of its issues in one place.
 8. If any error issue was recorded the result carries a `null` configuration; otherwise it carries
    the parsed `BuildMarkConfig`.

@@ -39,6 +39,8 @@ sections:
               - BuildMark-ConfigLoadResult-ReportTo
               - BuildMark-ConfigurationIssue-Record
               - BuildMark-ConfigReader-NonScalarValues
+              - BuildMark-ConfigReader-StrictYaml
+              - BuildMark-ConfigReader-CoreScalars
               - BuildMark-OTS-SharpYaml-NodeLocation
 
           - id: BuildMark-Configuration-ConnectorConfig

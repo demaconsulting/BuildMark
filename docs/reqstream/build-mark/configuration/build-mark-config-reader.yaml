@@ -59,3 +59,38 @@ sections:
                   - BuildMarkConfigReader_ReadAsync_NonScalarMatchLabelItem_ReturnsErrorIssue
                 children:
                   - BuildMark-OTS-SharpYaml-NodeLocation
+
+              - id: BuildMark-ConfigReader-StrictYaml
+                title: >-
+                  BuildMarkConfigReader shall read the configuration file as strict YAML 1.2 (Core schema) and
+                  report an error, at the line of the problem, for a second document, a tag outside the Core
+                  schema, and a Core tag that does not match its value, and shall report the YAML merge key as
+                  an unsupported key.
+                justification: |
+                  Accepting relaxed input makes the same file mean different things to different YAML readers.
+                  A second document that is silently ignored hides configuration the author believes is in
+                  effect, and a tag such as !!int on text must never convert a value.
+                tests:
+                  - BuildMarkConfigReader_ReadAsync_SecondDocument_ReportsError
+                  - BuildMarkConfigReader_ReadAsync_SyntaxErrorInSecondDocument_ReportsSecondDocument
+                  - BuildMarkConfigReader_ReadAsync_AliasAcrossDocuments_ReportsSecondDocument
+                  - BuildMarkConfigReader_ReadAsync_TagOutsideCoreSchema_ReportsError
+                  - BuildMarkConfigReader_ReadAsync_TagNotMatchingValue_ReportsError
+                  - BuildMarkConfigReader_ReadAsync_CoreTagsMatchingValue_AreAccepted
+                  - BuildMarkConfigReader_ReadAsync_MergeKey_IsNotExpanded
+                children:
+                  - BuildMark-OTS-SharpYaml-SyntaxErrors
+
+              - id: BuildMark-ConfigReader-CoreScalars
+                title: >-
+                  BuildMarkConfigReader shall read the report depth and include-known-issues values only as a
+                  plain decimal integer and one of the six Core schema booleans (or with the matching !!int or
+                  !!bool tag), and shall report any other spelling as an error at the line of the value.
+                justification: |
+                  Lenient parsing accepted tRuE, padded text and quoted "true", which YAML 1.2 reads as text
+                  rather than as a boolean or integer. The report options must mean the same in every reader.
+                tests:
+                  - BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_CoreBoolean_IsRead
+                  - BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_NotCoreBoolean_ReportsError
+                  - BuildMarkConfigReader_ReadAsync_Depth_CoreInteger_IsRead
+                  - BuildMarkConfigReader_ReadAsync_Depth_NotCoreInteger_ReportsError
