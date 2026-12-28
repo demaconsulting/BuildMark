@@ -213,10 +213,11 @@ public static partial class BuildMarkConfigReader
     ///     Reads a scalar as a boolean of the Core schema.
     /// </summary>
     /// <remarks>
-    ///     The scalar is a boolean only when it is written plain, with no tag, or when it carries the
-    ///     <c>!!bool</c> tag (the loader has already checked that the tag matches the value). A quoted scalar, a
-    ///     scalar with another tag, a padded text, and every spelling that is not one of the six of the Core schema
-    ///     (<c>yes</c>, <c>on</c>, <c>tRuE</c>) are not booleans. Stateless and thread-safe.
+    ///     The scalar is a boolean only when it is written plain, with no tag or with the
+    ///     <c>!!bool</c> tag (the loader has already checked that the tag matches the value). A quoted scalar (even
+    ///     with the <c>!!bool</c> tag), a scalar with another tag, a padded text, and every spelling that is not one
+    ///     of the six of the Core schema (<c>yes</c>, <c>on</c>, <c>tRuE</c>) are not booleans. Stateless and
+    ///     thread-safe.
     /// </remarks>
     /// <param name="node">The node.</param>
     /// <param name="value">The boolean, when the node is one.</param>
@@ -237,9 +238,9 @@ public static partial class BuildMarkConfigReader
     ///     Reads a scalar as a decimal integer of the Core schema.
     /// </summary>
     /// <remarks>
-    ///     The scalar is an integer only when it is written plain, with no tag, or when it carries the
-    ///     <c>!!int</c> tag; a quoted scalar, a padded text and a number that does not fit are not. Stateless and
-    ///     thread-safe.
+    ///     The scalar is an integer only when it is written plain, with no tag or with the
+    ///     <c>!!int</c> tag; a quoted scalar (even with the <c>!!int</c> tag), a padded text and a number that does
+    ///     not fit are not. Stateless and thread-safe.
     /// </remarks>
     /// <param name="node">The node.</param>
     /// <param name="value">The integer, when the node is one.</param>
@@ -258,16 +259,15 @@ public static partial class BuildMarkConfigReader
     }
 
     /// <summary>
-    ///     Tells whether a scalar is written as a typed value of the Core schema: plain with no tag, or carrying the
-    ///     tag of the type.
+    ///     Tells whether a scalar is written as a typed value of the Core schema: written plain, with no tag or with
+    ///     the tag of the type. A quoted scalar is text, even when it carries the tag of the type.
     /// </summary>
     /// <param name="scalar">The scalar event.</param>
     /// <param name="typeTag">The tag of the type.</param>
     /// <returns><see langword="true" /> when the scalar may be read as the type.</returns>
     private static bool IsCoreTyped(Scalar scalar, string typeTag) =>
-        string.IsNullOrEmpty(scalar.Tag)
-            ? scalar.Style == ScalarStyle.Plain
-            : scalar.Tag == typeTag;
+        scalar.Style == ScalarStyle.Plain
+        && (string.IsNullOrEmpty(scalar.Tag) || scalar.Tag == typeTag);
 
     /// <summary>
     ///     Gets the one-based line that a diagnostic reports for a position.
@@ -472,7 +472,7 @@ public static partial class BuildMarkConfigReader
         {
             var name = tag.StartsWith(CoreTagPrefix, StringComparison.Ordinal) ? tag[CoreTagPrefix.Length..] : null;
             var scalar = node as Scalar;
-            var matches = name switch
+            bool? matches = name switch
             {
                 "str" => scalar is not null,
                 "null" => scalar is not null && scalar.Value is "" or "~" or "null" or "Null" or "NULL",
@@ -481,7 +481,7 @@ public static partial class BuildMarkConfigReader
                 "float" => scalar is not null && CoreFloat().IsMatch(scalar.Value),
                 "seq" => node is SequenceStart,
                 "map" => node is MappingStart,
-                _ => (bool?)null,
+                _ => null,
             };
 
             // A tag outside the Core schema, or one that does not exist in it

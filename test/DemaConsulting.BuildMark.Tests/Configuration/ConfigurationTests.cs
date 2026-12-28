@@ -988,6 +988,8 @@ public class ConfigurationTests
     [InlineData("\" true\"")]
     [InlineData("\"true \"")]
     [InlineData("!!str true")]
+    [InlineData("!!bool \"true\"")]
+    [InlineData("!!bool 'false'")]
     [InlineData("")]
     [InlineData("~")]
     public async Task BuildMarkConfigReader_ReadAsync_IncludeKnownIssues_NotCoreBoolean_ReportsError(string text)
@@ -1030,6 +1032,8 @@ public class ConfigurationTests
     [InlineData("'3'")]
     [InlineData("\" 3\"")]
     [InlineData("!!str 3")]
+    [InlineData("!!int \"3\"")]
+    [InlineData("!!int '3'")]
     [InlineData("0x3")]
     [InlineData("0o3")]
     [InlineData("1_0")]

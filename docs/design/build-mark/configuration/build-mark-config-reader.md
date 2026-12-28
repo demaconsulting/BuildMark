@@ -43,7 +43,7 @@ parse, `ParseDocument` dispatches each top-level YAML key to a dedicated private
 data record; unrecognized keys and invalid node types produce `Error`-severity issues. Scalar fields are read through
 `ReadScalarValue`, which reports a mapping or sequence value as an `Error`-severity issue at the value's line (for
 example `Connector type must be a scalar value.`) instead of reading it as an empty string. The `report` `depth` and
-`include-known-issues` values are typed: `TryReadInt` and `TryReadBool` accept only a scalar written plain with no tag
+`include-known-issues` values are typed: `TryReadInt` and `TryReadBool` accept only a scalar written plain, with no tag
 (or with the matching `!!int` or `!!bool` tag), a decimal integer or one of the six Core booleans, and anything else (a
 quoted or padded value, `tRuE`, `yes`) is an `Error`-severity issue at the value's line. The YAML merge key `<<` is an
 ordinary key and is reported as an unsupported key. A section whose `id` or `title` was reported as non-scalar is not

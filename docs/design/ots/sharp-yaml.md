@@ -72,16 +72,15 @@ SharpYaml type appears in any public signature, so callers see only BuildMark co
    must be sequences. A wrong structural node type or an unsupported key produces an error
    `ConfigurationIssue` at the line where the node starts; parsing continues so that all issues are
    reported together. `<<` is an ordinary key, not a merge.
-6. Scalar fields must be `YamlValue` nodes, read as the text that was written. A mapping or sequence
-   in a scalar field, such as `connector.type`, the GitHub and Azure DevOps connector settings,
-   `sections[].id`, `sections[].title`, `rules[].route`, or an entry of a `match` `label` or
-   `work-item-type` list, produces an error `ConfigurationIssue` at the value's line. Fields with
-   their own value checks report a wrong node type through those checks: `area-path` (must be a
-   scalar), `token-variable` (must be a non-empty string), and the `report` `file`, `depth`, and
-   `include-known-issues` values. `depth` and `include-known-issues` are read as typed values only
-   when the scalar is written plain with no tag (or carries the matching `!!int` or `!!bool` tag):
-   `depth` must be a decimal integer of 1 or more and `include-known-issues` one of `true`, `True`,
-   `TRUE`, `false`, `False` and `FALSE`; a quoted, padded or otherwise spelled value is an error.
+6. Scalar fields must be `YamlValue` nodes, read as the text that was written. A mapping or sequence in a scalar field,
+   such as `connector.type`, the GitHub and Azure DevOps connector settings, `sections[].id`, `sections[].title`,
+   `rules[].route`, or an entry of a `match` `label` or `work-item-type` list, produces an error `ConfigurationIssue` at
+   the value's line. Fields with their own value checks report a wrong node type through those checks: `area-path` (must
+   be a scalar), `token-variable` (must be a non-empty string), and the `report` `file`, `depth`, and
+   `include-known-issues` values. `depth` and `include-known-issues` are read as typed values only when the scalar is
+   written plain, with no tag or the matching `!!int` or `!!bool` tag (a quoted scalar is text even when tagged):
+   `depth` must be a decimal integer of 1 or more and `include-known-issues` one of `true`, `True`, `TRUE`, `false`,
+   `False` and `FALSE`; a quoted, padded or otherwise spelled value is an error.
 7. Marks count from zero; the reader converts them to the one-based line of its issues in one place.
 8. If any error issue was recorded the result carries a `null` configuration; otherwise it carries
    the parsed `BuildMarkConfig`.

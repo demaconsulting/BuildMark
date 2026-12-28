@@ -320,9 +320,9 @@ BuildMark reads `.buildmark.yaml` as strict YAML 1.2 (the Core schema) and accep
   `!!map`) and must match what it tags (`!!int abc` is an error). A tag never converts a value, so
   `!!int` does not turn text into a number.
 - `depth` and `include-known-issues` are read only as a plain decimal integer and a plain Core
-  boolean (or the same value with the matching `!!int` or `!!bool` tag). A quoted value
-  (`"true"`), a padded value, another spelling (`yes`, `on`, `tRuE`) or a different number format
-  (`0x3`, `1_0`) is an error reported at the line of the value.
+  boolean (or the same plain value with the matching `!!int` or `!!bool` tag). A quoted value
+  (`"true"`, even with a tag), a padded value, another spelling (`yes`, `on`, `tRuE`) or a different
+  number format (`0x3`, `1_0`) is an error reported at the line of the value.
 - The YAML 1.1 merge key (`<<`) is not supported and is reported as an unsupported key.
 
 ### Behavior changes
