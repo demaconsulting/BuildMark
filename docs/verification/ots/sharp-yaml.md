@@ -11,8 +11,8 @@ path of every configuration load, so it is verified by transitive evidence from 
 than by a dedicated OTS test class: each scenario below names a specific test whose outcome can only
 be correct if the library behaves as required. Source-line reporting is verified by the syntax-error,
 repeated-key, and validation-error tests, which assert the reported line. The tests run on every
-operating system and .NET version in the CI matrix. The version is an exact pin, so an upgrade is a
-deliberate change that re-runs these tests and reviews the evidence below.
+operating system and .NET version in the CI matrix. The version is a plain (minimum) version, so an upgrade that
+changes a behavior fails these tests first and is then reviewed against the evidence below.
 
 ### Evidence
 
