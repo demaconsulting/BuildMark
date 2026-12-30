@@ -63,10 +63,7 @@
     <PackageReference Include="DemaConsulting.TestResults" Version="1.11.1" />
     <PackageReference Include="GraphQL.Client" Version="6.1.0" />
     <PackageReference Include="GraphQL.Client.Serializer.SystemTextJson" Version="6.1.0" />
-    <!-- SharpYaml 3.x changes behavior between minor releases (nesting limit, merge keys, flow indentation): the
-         reference is an exact pin and is bumped deliberately, in the same change as its OTS requirements, design,
-         and verification evidence. -->
-    <PackageReference Include="SharpYaml" Version="[3.19.1]" />
+    <PackageReference Include="SharpYaml" Version="3.19.1" />
   </ItemGroup>
 
   <!-- Build Tool Dependencies -->
@@ -76,27 +73,29 @@
     <PackageReference Include="Polyfill" Version="11.4.5" PrivateAssets="All" />
   </ItemGroup>
 
-  <!-- SBOM license conclusions of the shipped third-party packages -->
+  <!-- SBOM license conclusions of the shipped third-party packages. Each conclusion carries Declared and no Version:
+       it covers every resolved version of the package, and SBM3049 warns for a re-review when the package stops
+       declaring that license. -->
   <ItemGroup Label="Reviewed license conclusions (license register 2026-12-13)">
-    <SbomMarkConclude Include="DemaConsulting.HelpCards" Version="[0.1.0, 0.2.0)" Declared="MIT"
+    <SbomMarkConclude Include="DemaConsulting.HelpCards" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and upstream LICENSE (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="DemaConsulting.TestResults" Version="[1.0.0, 2.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="DemaConsulting.TestResults" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and upstream LICENSE (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="GraphQL.Client" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="GraphQL.Client" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and in-package LICENSE.txt (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="GraphQL.Client.Abstractions" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="GraphQL.Client.Abstractions" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and in-package LICENSE.txt (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="GraphQL.Client.Abstractions.Websocket" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="GraphQL.Client.Abstractions.Websocket" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and in-package LICENSE.txt (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="GraphQL.Client.Serializer.SystemTextJson" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="GraphQL.Client.Serializer.SystemTextJson" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and in-package LICENSE.txt (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="GraphQL.Primitives" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="GraphQL.Primitives" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and in-package LICENSE.txt (MIT text) reviewed 2026-12-13" />
-    <SbomMarkConclude Include="Polyfill" Version="[11.0.0, 12.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="Polyfill" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression; upstream license.txt at 11.4.5 (MIT text); source-only reviewed 2026-12-13" />
-    <SbomMarkConclude Include="SharpYaml" Version="[3.19.1, 3.20.0)" Declared="MIT"
+    <SbomMarkConclude Include="SharpYaml" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression; upstream LICENSE.txt at 3.19.1 is the MIT text (Copyright 2013-2026 SharpYaml - Alexandre Mutel) followed by the retained MIT notice of the upstream library it is forked from (Copyright 2008-2012 Antoine Aubry); no dependencies for net10.0 reviewed 2026-12-27" />
-    <SbomMarkConclude Include="System.Reactive" Version="[6.0.0, 7.0.0)" Declared="MIT"
+    <SbomMarkConclude Include="System.Reactive" Declared="MIT"
                       License="MIT" Reason="nuspec MIT expression and upstream LICENSE (MIT text) reviewed 2026-12-13" />
   </ItemGroup>
 

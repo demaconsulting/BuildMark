@@ -34,7 +34,7 @@ node positions.
 
 ### Integration Pattern
 
-SharpYaml is consumed as an exact-pin package reference of the tool. `BuildMarkConfigReader` is the
+SharpYaml is consumed as a package reference of the tool, at a plain (minimum) version. `BuildMarkConfigReader` is the
 only unit that uses it, with the YAML-loading part in `BuildMarkConfigReader.Yaml.cs`: each
 `ReadAsync` reads the configuration text as events once, to find what the tree does not check, and
 then builds the tree with the bounded deserializer, and the rest of `BuildMarkConfigReader` reads the
@@ -85,7 +85,7 @@ SharpYaml type appears in any public signature, so callers see only BuildMark co
 8. If any error issue was recorded the result carries a `null` configuration; otherwise it carries
    the parsed `BuildMarkConfig`.
 
-The package version is an exact pin because the behavior that the reader relies on (the limits, the
-reasons and positions of errors) can change between releases. An upgrade is a deliberate change that,
-in the same change, reviews the license in the package SBOM and the license conclusion of the project
-file, and updates this design, the OTS requirements, and the verification evidence.
+The package version is a plain (minimum) version, not a pin, although the behavior that the reader relies on (the
+limits, the reasons and positions of errors) can change between releases. The Configuration tests record that
+behavior, so an upgrade that changes it fails them first and is then handled in the same change that reviews the
+license in the package SBOM and updates this design, the OTS requirements, and the verification evidence.

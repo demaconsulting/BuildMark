@@ -45,9 +45,9 @@ and the SbomMark extension itself) are recorded as excluded components and ship 
 references no sibling projects, so it needs neither bundled assets nor a list of published projects.
 
 The shipped third-party packages carry reviewed concluded licenses in the SBOMs: the tool project states
-each review with a `SbomMarkConclude` item (package, reviewed version range, declared license, concluded
-license, and reason), so a changed license or a version outside the reviewed range (the next major version, or
-the next minor version for 0.x packages) surfaces as a build warning until it is reviewed again.
+each review with a `SbomMarkConclude` item (package, declared license, concluded
+license, and reason, with no version, so that it covers every resolved version), so a package that stops declaring the
+reviewed license surfaces as a build warning until it is reviewed again.
 
 The `sbommark` command is also consumed as a dotnet tool restored from the tool manifest. The CI
 build job runs `dotnet sbommark --validate --results artifacts/sbommark-self-validation-{os}.trx`

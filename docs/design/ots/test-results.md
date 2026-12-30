@@ -25,5 +25,5 @@ it is classified as a runtime OTS software item.
 `Validation` is the only unit that uses the library. It builds a `TestResults` collection while the
 self-tests run, serializes it in the format selected by the extension of the results path, and
 writes the text to that path. No TestResults type appears in any public signature. The package
-version is pinned in the project file; upgrading it requires re-running the validation tests and a
+version is a plain (minimum) version in the project file; upgrading it requires re-running the validation tests and a
 review of this design.

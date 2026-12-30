@@ -91,8 +91,9 @@ OTS items are selected against the following criteria:
 ## Version Management Policy
 
 Dotnet tools are pinned in `.config/dotnet-tools.json` and restored with `dotnet tool restore` at
-the start of each CI job and by `lint.ps1`. NuGet package versions are pinned in the project
-files. Version changes arrive through pull requests (including Dependabot) and must pass the full
+the start of each CI job and by `lint.ps1`. NuGet package versions are plain (minimum) versions in the project
+files; an exact pin or range is allowed only with a comment that gives the specific reason. Version changes arrive
+through pull requests (including Dependabot) and must pass the full
 build, test, lint, and documentation pipeline before merging. Version numbers are not recorded in
 the design documentation; they are recorded by VersionMark in the build notes and in the
 published SBOM.
